@@ -1,0 +1,366 @@
+{
+  "_comment": "Maps clips in exercise_dataset/Video onto exact catalog variation names. Clips that share a name are trained together (more camera angles). Names not already in the catalog are inserted as new variations so they show up in the picker with a TRAINED badge.",
+  "entries": [
+    {
+      "name": "Standing Dumbbell Reverse Curl",
+      "videos": ["bicep/34 - Standing Alt Dumbbell Reverse Curl.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Preacher Curl",
+      "videos": ["bicep/42 - Barbell Preacher Curl.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Hammer Curls",
+      "videos": ["bicep/52 - Standing Hammer Curl.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Dumbbell Curl",
+      "videos": ["bicep/54 - Seated Dumbbell Curl.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Alternating Seated Dumbbell Curl",
+      "videos": ["bicep/55 - Alternating Seated Dumbbell Curl.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Standing Biceps Cable Curl",
+      "videos": ["bicep/Cable Curl- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "cable", "category": "strength"
+    },
+    {
+      "name": "Cross Body Hammer Curl",
+      "videos": ["bicep/Cross Body Hammer Curl (Pinwheel Curls)- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Barbell Curl",
+      "videos": ["bicep/Standing Barbell Curl- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Bicep Curl",
+      "videos": ["bicep/Standing Dumbbell Curl- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "biceps", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Reverse Dumbbell Bench Press",
+      "videos": ["chest/01 - Reverse Dumbbell Bench Press.mp4"],
+      "muscle_group": "chest", "movement": "Bench Press", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Bent-Arm Dumbbell Pullover",
+      "videos": ["chest/43 - Dumbbell Pullover.mp4"],
+      "muscle_group": "chest", "movement": "Pullover", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Barbell Bench Press - Medium Grip",
+      "videos": ["chest/Barbell Bench Press.mp4"],
+      "muscle_group": "chest", "movement": "Bench Press", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Flyes",
+      "videos": ["chest/Flat Dumbbell Fly.mp4"],
+      "muscle_group": "chest", "movement": "Fly", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Incline Dumbbell Press",
+      "videos": ["chest/Incline Dumbbell Bench Press.mp4"],
+      "muscle_group": "chest", "movement": "Press", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Cable Crossover",
+      "videos": ["chest/Standing Cable Fly.mp4"],
+      "muscle_group": "chest", "movement": "Other", "equipment": "cable", "category": "strength"
+    },
+    {
+      "name": "Cable Wrist Curl",
+      "videos": ["forearm/19 - Seated Cable Wrist Curl.mp4"],
+      "muscle_group": "forearms", "movement": "Curl", "equipment": "cable", "category": "strength"
+    },
+    {
+      "name": "Standing Palms-Up Barbell Behind The Back Wrist Curl",
+      "videos": ["forearm/30 - Standing Wrist Curl Behind Back.mp4"],
+      "muscle_group": "forearms", "movement": "Curl", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Palms-Up Dumbbell Wrist Curl Over A Bench",
+      "videos": ["forearm/66 - Neutral DB Wrist Curl Over Bench.mp4"],
+      "muscle_group": "forearms", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated One-Arm Dumbbell Palms-Up Wrist Curl",
+      "videos": ["forearm/One-Arm Seated Dumbbell Wrist Curl- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "forearms", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Dumbbell Palms-Up Wrist Curl",
+      "videos": ["forearm/Seated Neutral Grip Dumbbell Wrist Curl- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "forearms", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Palm-Up Barbell Wrist Curl",
+      "videos": [
+        "forearm/Supinated Barbell Wrist Curt.mp4",
+        "forearm/Supinated Barbell Wrist Curt_2.mp4"
+      ],
+      "muscle_group": "forearms", "movement": "Curl", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Hamstring Curl",
+      "videos": ["hamstring/06 - Dumbbell Hamstring Curl.mp4"],
+      "muscle_group": "hamstrings", "movement": "Curl", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Romanian Deadlift",
+      "videos": ["hamstring/Barbell Romanian Deadlift.mp4"],
+      "muscle_group": "hamstrings", "movement": "Deadlift", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Barbell Deadlift",
+      "videos": ["hamstring/Conventional Deadlift.mp4"],
+      "muscle_group": "lower back", "movement": "Deadlift", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Stiff-Legged Dumbbell Deadlift",
+      "videos": ["hamstring/Dumbbell Stiff Leg Deadlift- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "hamstrings", "movement": "Deadlift", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Stiff-Legged Barbell Deadlift",
+      "videos": ["hamstring/Stiff Leg Deadlift.mp4"],
+      "muscle_group": "hamstrings", "movement": "Deadlift", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Trap Bar Deadlift",
+      "videos": ["hamstring/Trap Bar Dead Lift.mp4"],
+      "muscle_group": "quadriceps", "movement": "Deadlift", "equipment": "other", "category": "strength"
+    },
+    {
+      "name": "Smith Machine Deadlift",
+      "videos": ["lowerback/59 - Smith Machine Deadlift.mp4"],
+      "muscle_group": "lower back", "movement": "Deadlift", "equipment": "machine", "category": "strength"
+    },
+    {
+      "name": "90/90 Hip Crossover",
+      "videos": ["lowerback/90_90 Hip Crossover.mp4"],
+      "muscle_group": "lower back", "movement": "Stretch", "equipment": "body only", "category": "stretching"
+    },
+    {
+      "name": "Dumbbell Deadlift",
+      "videos": ["lowerback/Dumbbell Deadlift- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "lower back", "movement": "Deadlift", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Rollovers into V-Sits",
+      "videos": ["lowerback/Rollovers into V-Sits.mp4"],
+      "muscle_group": "abdominals", "movement": "Sit-Up", "equipment": "body only", "category": "strength"
+    },
+    {
+      "name": "Superman",
+      "videos": ["lowerback/Superman.mp4"],
+      "muscle_group": "lower back", "movement": "Other", "equipment": "body only", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Lunges",
+      "videos": ["Quad/25 - Dumbbell Lunge.mp4"],
+      "muscle_group": "quadriceps", "movement": "Lunge", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Barbell Squat",
+      "videos": ["Quad/Barbell Back Squat.mp4"],
+      "muscle_group": "quadriceps", "movement": "Squat", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Bulgarian Split Squat",
+      "videos": ["Quad/Dumbbell Bulgarian Split Squat.mp4"],
+      "muscle_group": "quadriceps", "movement": "Squat", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Goblet Squat",
+      "videos": ["Quad/Dumbbell Goblet Squat.mp4"],
+      "muscle_group": "quadriceps", "movement": "Squat", "equipment": "kettlebells", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Reverse Lunge",
+      "videos": ["Quad/Dumbbell Reverse Lunge.mp4"],
+      "muscle_group": "quadriceps", "movement": "Lunge", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Split Squat with Dumbbells",
+      "videos": ["Quad/Dumbbell Split Squat.mp4"],
+      "muscle_group": "quadriceps", "movement": "Squat", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Squat",
+      "videos": ["Quad/Dumbbell Squat- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "quadriceps", "movement": "Squat", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Leg Press",
+      "videos": ["Quad/Leg Press.mp4"],
+      "muscle_group": "quadriceps", "movement": "Press", "equipment": "machine", "category": "strength"
+    },
+    {
+      "name": "Standing Dumbbell Press",
+      "videos": ["shoulder/39 - Standing Dumbbell Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Smith Machine Overhead Shoulder Press",
+      "videos": ["shoulder/41 - Smith Machine Shoulder Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "machine", "category": "strength"
+    },
+    {
+      "name": "Bent Over Rear Delt Fly",
+      "videos": ["shoulder/Bent Over Rear Delt Fly.mp4"],
+      "muscle_group": "shoulders", "movement": "Fly", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Side Lateral Raise",
+      "videos": ["shoulder/Dumbbell Lateral Raise- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "shoulders", "movement": "Raise", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Half Kneeling Kettlebell Press",
+      "videos": ["shoulder/Half Kneeling Kettlebell Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "kettlebells", "category": "strength"
+    },
+    {
+      "name": "Half Kneeling Landmine Press",
+      "videos": ["shoulder/Half Kneeling Landmine Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Incline Rear Delt Fly",
+      "videos": ["shoulder/Incline Rear Delt Fly- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "shoulders", "movement": "Fly", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Standing Military Press",
+      "videos": ["shoulder/Overhead Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Arnold Dumbbell Press",
+      "videos": ["shoulder/Seated Arnold Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Dumbbell Press",
+      "videos": ["shoulder/Seated Dumbbell Press (Bilateral).mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Barbell Military Press",
+      "videos": ["shoulder/Seated Shoulder Press.mp4"],
+      "muscle_group": "shoulders", "movement": "Press", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Seated Dumbbell Shrug",
+      "videos": ["traps/02 - Seated Dumbbell Shrug.mp4"],
+      "muscle_group": "traps", "movement": "Shrug", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Gittleson Shrug",
+      "videos": ["traps/Gittleson Shrug.mp4"],
+      "muscle_group": "traps", "movement": "Shrug", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "High Pull",
+      "videos": ["traps/High Pull.mp4"],
+      "muscle_group": "traps", "movement": "Pull", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Dumbbell Shrug",
+      "videos": ["traps/Standing Dumbbell Shrug.mp4"],
+      "muscle_group": "traps", "movement": "Shrug", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Lying Dumbbell Tricep Extension",
+      "videos": ["triceps/37 - Lying Dumbbell Extension.mp4"],
+      "muscle_group": "triceps", "movement": "Extension", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Lying Close-Grip Barbell Triceps Extension Behind The Head",
+      "videos": ["triceps/43 - Lying Barbell Tricep Extension (skull crusher).mp4"],
+      "muscle_group": "triceps", "movement": "Extension", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "Close-Grip Barbell Bench Press",
+      "videos": ["triceps/Bench Press (Close Grip).mp4"],
+      "muscle_group": "triceps", "movement": "Bench Press", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "EZ-Bar Skullcrusher",
+      "videos": ["triceps/EZ Bar Skullcrusher.mp4"],
+      "muscle_group": "triceps", "movement": "Other", "equipment": "e-z curl bar", "category": "strength"
+    },
+    {
+      "name": "Standing One-Arm Dumbbell Triceps Extension",
+      "videos": ["triceps/One-Arm Standing Dumbbell Extension- Video Exercise Guide & Tips.mp4"],
+      "muscle_group": "triceps", "movement": "Extension", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Triceps Press",
+      "videos": ["triceps/Seated Overhead Dumbbell Tricep Extension.mp4"],
+      "muscle_group": "triceps", "movement": "Press", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Tricep Dumbbell Kickback",
+      "videos": ["triceps/Standing Bent Over Tricep Dumbbell Kickback.mp4"],
+      "muscle_group": "triceps", "movement": "Kickback", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Standing Dumbbell Triceps Extension",
+      "videos": ["triceps/Standing Overhead Dumbbell Tricep Extension.mp4"],
+      "muscle_group": "triceps", "movement": "Extension", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Triceps Pushdown",
+      "videos": ["triceps/Straight Bar Tricep Extension.mp4"],
+      "muscle_group": "triceps", "movement": "Pushdown", "equipment": "cable", "category": "strength"
+    },
+    {
+      "name": "Reverse Grip Bent-Over Dumbbell Row",
+      "videos": ["upperback/36 - Reverse Grip Bent-Over DB Row.mp4"],
+      "muscle_group": "middle back", "movement": "Row", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Seated Cable Rows",
+      "videos": ["upperback/52 - Seated Cable Row.mp4"],
+      "muscle_group": "middle back", "movement": "Row", "equipment": "cable", "category": "strength"
+    },
+    {
+      "name": "Bent Over Barbell Row",
+      "videos": ["upperback/Bent Over Barbell Row.mp4"],
+      "muscle_group": "middle back", "movement": "Row", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "One-Arm Dumbbell Row",
+      "videos": [
+        "upperback/Bent Over Dumbbell Row Unilateral.mp4",
+        "upperback/Tripod Dumbbell Row.mp4"
+      ],
+      "muscle_group": "middle back", "movement": "Row", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "Bent Over Two-Dumbbell Row",
+      "videos": ["upperback/Bent Over Dumbbell Row.mp4"],
+      "muscle_group": "middle back", "movement": "Row", "equipment": "dumbbell", "category": "strength"
+    },
+    {
+      "name": "T-Bar Row with Handle",
+      "videos": ["upperback/T-Bar Row.mp4"],
+      "muscle_group": "middle back", "movement": "Row", "equipment": "barbell", "category": "strength"
+    },
+    {
+      "name": "World's Greatest Stretch",
+      "videos": ["upperback/World's Greatest Stretch.mp4"],
+      "muscle_group": "hamstrings", "movement": "Stretch", "equipment": "body only", "category": "stretching"
+    }
+  ]
+}

@@ -26,11 +26,11 @@ const ANGLE_JOINTS: { mpIdx: number; name: JointName; label: string }[] = [
 ];
 
 const SEVERITY_COLOR: Record<string, string> = {
-  correct: '#22c55e',
-  warning: '#eab308',
-  error:   '#ef4444',
+  correct: '#b5d16a',
+  warning: '#e2b03a',
+  error:   '#d4543a',
 };
-const DEFAULT_JOINT_COLOR = '#0ea5e9';
+const DEFAULT_JOINT_COLOR = '#e4572e';
 
 // Draw only when visibility exceeds this — very low so we render anything detected
 const VIS_THRESHOLD = 0.05;
@@ -58,11 +58,10 @@ function drawFrame(
   ctx.clearRect(0, 0, W, H);
 
   // Dark background
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = '#1a1714';
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle grid
-  ctx.strokeStyle = 'rgba(14,165,233,0.06)';
+  ctx.strokeStyle = 'rgba(228,87,46,0.07)';
   ctx.lineWidth   = 1;
   const step = Math.round(W / 10);
   for (let x = 0; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
@@ -71,7 +70,7 @@ function drawFrame(
   // Status overlay when no landmarks
   const hasLandmarks = lm && lm.some(l => (l.visibility ?? 0) > VIS_THRESHOLD);
   if (!hasLandmarks) {
-    ctx.fillStyle = '#475569';
+    ctx.fillStyle = '#6b645c';
     ctx.font      = `${Math.max(12, Math.round(W / 26))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText(status || 'Waiting for pose…', W / 2, H / 2 - 10);
@@ -83,14 +82,15 @@ function drawFrame(
     return;
   }
 
-  // Mirror X (skeleton faces the user like a mirror)
-  const lx = (i: number) => (1 - (lm![i]?.x ?? 0)) * W;
-  const ly = (i: number) => (lm![i]?.y ?? 0) * H;
+  // Mirror X (skeleton faces the user like a mirror). Clamp so dataset
+  // poses that slightly exceed 0–1 still stay on canvas.
+  const lx = (i: number) => Math.min(W - 4, Math.max(4, (1 - (lm![i]?.x ?? 0)) * W));
+  const ly = (i: number) => Math.min(H - 4, Math.max(4, (lm![i]?.y ?? 0) * H));
   const vis = (i: number) => lm![i]?.visibility ?? 0;
 
   // Bones
   ctx.lineWidth   = Math.max(2, W / 120);
-  ctx.strokeStyle = '#334155';
+  ctx.strokeStyle = '#4a4238';
   for (const [a, b] of CONNECTIONS) {
     if (!lm![a] || !lm![b]) continue;
     if (vis(a) < VIS_THRESHOLD || vis(b) < VIS_THRESHOLD) continue;
@@ -201,10 +201,10 @@ export function AvatarCanvas({ landmarks, angles = {}, jointMap = {}, label, sta
   }, [landmarks, angles, jointMap, status]);
 
   return (
-    <div ref={wrapperRef} className="relative w-full h-full bg-slate-900">
+    <div ref={wrapperRef} className="relative w-full h-full bg-dark-800">
       <canvas ref={canvasRef} className="block w-full h-full" />
       {label && (
-        <div className="absolute top-2 left-2 text-xs text-slate-600 font-mono select-none">
+        <div className="absolute top-2 left-2 text-[11px] uppercase tracking-wider text-[#6b645c] select-none">
           {label}
         </div>
       )}

@@ -1,72 +1,58 @@
-const supabase = require('../config/supabase');
+const pool = require('../config/db');
+const { buildInsert, buildUpdate } = require('../utils/sql');
+
+async function attachUser(trainer, fields = '*') {
+  if (!trainer) return trainer;
+  const { rows } = await pool.query(`SELECT ${fields} FROM users WHERE id = $1`, [trainer.userId]);
+  return { ...trainer, userId: rows[0] || null };
+}
 
 class Trainer {
   static async create(trainerData) {
-    const { data, error } = await supabase
-      .from('trainers')
-      .insert([trainerData])
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+    const { text, values } = buildInsert('trainers', trainerData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 
   static async findByUserId(userId) {
-    const { data, error } = await supabase
-      .from('trainers')
-      .select('*, userId(*)') // join user
-      .eq('userId', userId)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') return null;
-      throw error;
-    }
-    return data;
+    const { rows } = await pool.query('SELECT * FROM trainers WHERE "userId" = $1', [userId]);
+    if (!rows[0]) return null;
+    return attachUser(rows[0]);
   }
 
   static async findById(id) {
-    const { data, error } = await supabase
-      .from('trainers')
-      .select('*, userId(*)')
-      .eq('id', id)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') return null;
-      throw error;
-    }
-    return data;
+    const { rows } = await pool.query('SELECT * FROM trainers WHERE id = $1', [id]);
+    if (!rows[0]) return null;
+    return attachUser(rows[0]);
   }
 
   static async find(query = {}) {
-    // Basic implementation of find with limited filtering
-    let builder = supabase.from('trainers').select('*, userId(id, name, email, profileImage, location)');
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
     if (query.specialization) {
-      builder = builder.ilike('specialization', `%${query.specialization}%`);
+      conditions.push(`specialization ILIKE $${i++}`);
+      values.push(`%${query.specialization}%`);
     }
 
-    // JSONB filtering (e.g. location.city) is harder in simple query builder without specific syntax
-    // Supabase supports .contains('location', { city: 'New York' })
     if (query['location.city']) {
-      builder = builder.contains('location', { city: query['location.city'] });
+      conditions.push(`"location" @> $${i++}::jsonb`);
+      values.push(JSON.stringify({ city: query['location.city'] }));
     }
 
-    const { data, error } = await builder;
-    if (error) throw error;
-    return data;
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const { rows } = await pool.query(`SELECT * FROM trainers ${where}`, values);
+
+    return Promise.all(
+      rows.map(t => attachUser(t, 'id, name, email, "profileImage", "location"'))
+    );
   }
 
   static async update(id, updateData) {
-    const { data, error } = await supabase
-      .from('trainers')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+    const { text, values } = buildUpdate('trainers', id, updateData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 }
 

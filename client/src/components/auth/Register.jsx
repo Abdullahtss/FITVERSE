@@ -80,7 +80,7 @@ const Register = ({ onRegister, switchToLogin }) => {
               <Dumbbell className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-              Join TrainerLocator
+              Join FITVERSE
             </h1>
             <p className="text-gray-400 mt-2">Start your fitness journey today</p>
           </div>

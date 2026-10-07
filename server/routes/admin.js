@@ -1,6 +1,6 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
-const supabase = require('../config/supabase');
+const pool = require('../config/db');
 const auth = require('../middleware/auth');
 
 const router = express.Router();
@@ -19,102 +19,103 @@ const requireAdmin = (req, res, next) => {
 // Apply admin middleware to all routes
 router.use(auth, requireAdmin);
 
+const USER_SORT_COLUMNS = ['createdAt', 'name', 'email', 'role', 'isActive', 'lastLogin'];
+
 // @route   GET /api/admin/dashboard
 // @desc    Get admin dashboard statistics
 // @access  Private (admin only)
 router.get('/dashboard', async (req, res) => {
   try {
-    // Get user statistics
-    const { count: totalUsers } = await supabase.from('users').select('*', { count: 'exact', head: true });
-    const { count: activeUsers } = await supabase.from('users').select('*', { count: 'exact', head: true }).eq('isActive', true);
-    const { count: trainers } = await supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'trainer').eq('isActive', true);
-    const { count: regularUsers } = await supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'user').eq('isActive', true);
-    const { count: admins } = await supabase.from('users').select('*', { count: 'exact', head: true }).eq('role', 'admin').eq('isActive', true);
-
-    // Get users created in last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     const thirtyDaysAgoStr = thirtyDaysAgo.toISOString();
-    const { count: newUsers } = await supabase.from('users').select('*', { count: 'exact', head: true }).gte('createdAt', thirtyDaysAgoStr);
 
-    // Get session statistics
-    const { count: totalSessions } = await supabase.from('sessions').select('*', { count: 'exact', head: true });
-    const { count: completedSessions } = await supabase.from('sessions').select('*', { count: 'exact', head: true }).eq('status', 'completed');
-    const { count: scheduledSessions } = await supabase.from('sessions').select('*', { count: 'exact', head: true }).eq('status', 'scheduled');
-    const { count: cancelledSessions } = await supabase.from('sessions').select('*', { count: 'exact', head: true }).eq('status', 'cancelled');
-
-    // Get booking statistics
-    const { count: totalBookings } = await supabase.from('bookings').select('*', { count: 'exact', head: true });
-    const { count: confirmedBookings } = await supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('status', 'confirmed');
-    const { count: pendingBookings } = await supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('status', 'pending');
-    const { count: completedBookings } = await supabase.from('bookings').select('*', { count: 'exact', head: true }).eq('status', 'completed');
-
-    // Get revenue statistics
-    const { data: paidBookings } = await supabase.from('bookings').select('totalPrice').eq('paymentStatus', 'paid');
-    const totalRevenue = paidBookings ? paidBookings.reduce((sum, b) => sum + Number(b.totalPrice), 0) : 0;
-
-    const { data: monthlyPaidBookings } = await supabase.from('bookings').select('totalPrice').eq('paymentStatus', 'paid').gte('createdAt', thirtyDaysAgoStr);
-    const monthlyRevenue = monthlyPaidBookings ? monthlyPaidBookings.reduce((sum, b) => sum + Number(b.totalPrice), 0) : 0;
-
-    // Get top performing trainers (assuming rating is a jsonb object like {"average": 5.0})
-    const { data: topTrainersRaw, error: topError } = await supabase
-      .from('trainers')
-      .select(`
-        *,
-        userId:users!inner(name, email)
+    const [userStats, sessionStats, bookingStats, revenueStats, topTrainersRaw] = await Promise.all([
+      pool.query(`
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE "isActive" = true)::int AS active,
+          COUNT(*) FILTER (WHERE role = 'trainer' AND "isActive" = true)::int AS trainers,
+          COUNT(*) FILTER (WHERE role = 'user' AND "isActive" = true)::int AS regular_users,
+          COUNT(*) FILTER (WHERE role = 'admin' AND "isActive" = true)::int AS admins,
+          COUNT(*) FILTER (WHERE "createdAt" >= $1)::int AS new_users
+        FROM users
+      `, [thirtyDaysAgoStr]),
+      pool.query(`
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status = 'completed')::int AS completed,
+          COUNT(*) FILTER (WHERE status = 'scheduled')::int AS scheduled,
+          COUNT(*) FILTER (WHERE status = 'cancelled')::int AS cancelled
+        FROM sessions
+      `),
+      pool.query(`
+        SELECT
+          COUNT(*)::int AS total,
+          COUNT(*) FILTER (WHERE status = 'confirmed')::int AS confirmed,
+          COUNT(*) FILTER (WHERE status = 'pending')::int AS pending,
+          COUNT(*) FILTER (WHERE status = 'completed')::int AS completed
+        FROM bookings
+      `),
+      pool.query(`
+        SELECT
+          COALESCE(SUM("totalPrice") FILTER (WHERE "paymentStatus" = 'paid'), 0) AS total_revenue,
+          COALESCE(SUM("totalPrice") FILTER (WHERE "paymentStatus" = 'paid' AND "createdAt" >= $1), 0) AS monthly_revenue
+        FROM bookings
+      `, [thirtyDaysAgoStr]),
+      pool.query(`
+        SELECT t.*, u.name AS "userName", u.email AS "userEmail"
+        FROM trainers t
+        JOIN users u ON u.id = t."userId"
+        WHERE t."isActive" = true
+        LIMIT 50
       `)
-      .eq('isActive', true)
-      // Supabase does not support ordering by a JSON key using standard order method easily in some cases without a view,
-      // but if 'rating' is a column, we will just fetch all active and sort in memory if needed.
-      // Wait, let's fetch all active trainers and sort them.
-      .limit(50); // limit to 50 active trainers to sort
+    ]);
 
-    let topTrainers = [];
-    if (topTrainersRaw) {
-      topTrainers = topTrainersRaw
-        .sort((a, b) => {
-          const avgA = a.rating?.average || 0;
-          const avgB = b.rating?.average || 0;
-          return avgB - avgA;
-        })
-        .slice(0, 5)
-        .map(t => ({
-          name: t.userId?.name,
-          email: t.userId?.email,
-          specialization: t.specialization,
-          rating: t.rating,
-          clients: t.clients?.total || 0
-        }));
-    }
+    const u = userStats.rows[0];
+    const s = sessionStats.rows[0];
+    const b = bookingStats.rows[0];
+    const r = revenueStats.rows[0];
+
+    const topTrainers = topTrainersRaw.rows
+      .sort((a, b2) => (b2.rating?.average || 0) - (a.rating?.average || 0))
+      .slice(0, 5)
+      .map(t => ({
+        name: t.userName,
+        email: t.userEmail,
+        specialization: t.specialization,
+        rating: t.rating,
+        clients: t.clients?.total || 0
+      }));
 
     res.json({
       success: true,
       stats: {
         users: {
-          total: totalUsers || 0,
-          active: activeUsers || 0,
-          trainers: trainers || 0,
-          regularUsers: regularUsers || 0,
-          admins: admins || 0,
-          newUsers: newUsers || 0,
-          inactiveUsers: (totalUsers || 0) - (activeUsers || 0)
+          total: u.total,
+          active: u.active,
+          trainers: u.trainers,
+          regularUsers: u.regular_users,
+          admins: u.admins,
+          newUsers: u.new_users,
+          inactiveUsers: u.total - u.active
         },
         sessions: {
-          total: totalSessions || 0,
-          completed: completedSessions || 0,
-          scheduled: scheduledSessions || 0,
-          cancelled: cancelledSessions || 0,
-          completionRate: totalSessions > 0 ? ((completedSessions / totalSessions) * 100).toFixed(1) : 0
+          total: s.total,
+          completed: s.completed,
+          scheduled: s.scheduled,
+          cancelled: s.cancelled,
+          completionRate: s.total > 0 ? ((s.completed / s.total) * 100).toFixed(1) : 0
         },
         bookings: {
-          total: totalBookings || 0,
-          confirmed: confirmedBookings || 0,
-          pending: pendingBookings || 0,
-          completed: completedBookings || 0
+          total: b.total,
+          confirmed: b.confirmed,
+          pending: b.pending,
+          completed: b.completed
         },
         revenue: {
-          total: totalRevenue,
-          monthly: monthlyRevenue
+          total: Number(r.total_revenue),
+          monthly: Number(r.monthly_revenue)
         },
         topTrainers
       }
@@ -144,34 +145,44 @@ router.get('/users', async (req, res) => {
       sortOrder = 'desc'
     } = req.query;
 
-    let query = supabase.from('users').select('*', { count: 'exact' });
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
     if (role) {
-      query = query.eq('role', role);
+      conditions.push(`role = $${i++}`);
+      values.push(role);
     }
-    
+
     if (status !== undefined && status !== '') {
-      query = query.eq('isActive', status === 'active');
+      conditions.push(`"isActive" = $${i++}`);
+      values.push(status === 'active');
     }
-    
+
     if (search) {
-      query = query.or(`name.ilike.%${search}%,email.ilike.%${search}%`);
+      conditions.push(`(name ILIKE $${i} OR email ILIKE $${i})`);
+      values.push(`%${search}%`);
+      i++;
     }
 
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const safeSortBy = USER_SORT_COLUMNS.includes(sortBy) ? sortBy : 'createdAt';
+    const safeSortOrder = sortOrder === 'asc' ? 'ASC' : 'DESC';
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const to = skip + parseInt(limit) - 1;
 
-    const { data: usersRaw, count, error } = await query
-      .order(sortBy, { ascending: sortOrder === 'asc' })
-      .range(skip, to);
+    values.push(parseInt(limit), skip);
 
-    if (error) throw error;
+    const { rows } = await pool.query(
+      `SELECT *, COUNT(*) OVER()::int AS "fullCount" FROM users ${where} ORDER BY "${safeSortBy}" ${safeSortOrder} LIMIT $${i++} OFFSET $${i++}`,
+      values
+    );
 
-    // Remove passwords and add _id for frontend compatibility
-    const users = usersRaw.map(u => {
-      const { password, ...rest } = u;
-      return { ...rest, _id: u.id };
+    const count = rows.length ? rows[0].fullCount : 0;
+    const users = rows.map(row => {
+      const { password, fullCount, ...rest } = row;
+      return { ...rest, _id: row.id };
     });
+    const to = skip + users.length - 1;
 
     res.json({
       success: true,
@@ -179,9 +190,9 @@ router.get('/users', async (req, res) => {
       count: users.length,
       pagination: {
         currentPage: parseInt(page),
-        totalPages: Math.ceil((count || 0) / parseInt(limit)),
-        totalUsers: count || 0,
-        hasNext: to < (count || 0) - 1,
+        totalPages: Math.ceil(count / parseInt(limit)),
+        totalUsers: count,
+        hasNext: to < count - 1,
         hasPrev: parseInt(page) > 1
       }
     });
@@ -221,27 +232,24 @@ router.put('/users/:id/status', [
       });
     }
 
-    const { data: user, error: fetchError } = await supabase
-      .from('users')
-      .select('id, name, email, role, isActive')
-      .eq('id', req.params.id)
-      .single();
+    const { rows: existingRows } = await pool.query(
+      'SELECT id, name, email, role, "isActive" FROM users WHERE id = $1',
+      [req.params.id]
+    );
 
-    if (fetchError || !user) {
+    if (!existingRows[0]) {
       return res.status(404).json({
         success: false,
         message: 'User not found'
       });
     }
 
-    const { data: updatedUser, error: updateError } = await supabase
-      .from('users')
-      .update({ isActive, updatedAt: new Date().toISOString() })
-      .eq('id', req.params.id)
-      .select('id, name, email, role, isActive')
-      .single();
+    const { rows: updatedRows } = await pool.query(
+      'UPDATE users SET "isActive" = $1, "updatedAt" = $2 WHERE id = $3 RETURNING id, name, email, role, "isActive"',
+      [isActive, new Date().toISOString(), req.params.id]
+    );
 
-    if (updateError) throw updateError;
+    const updatedUser = updatedRows[0];
 
     res.json({
       success: true,
@@ -284,27 +292,24 @@ router.put('/users/:id/role', [
       });
     }
 
-    const { data: user, error: fetchError } = await supabase
-      .from('users')
-      .select('id, name, email, role')
-      .eq('id', req.params.id)
-      .single();
+    const { rows: existingRows } = await pool.query(
+      'SELECT id, name, email, role FROM users WHERE id = $1',
+      [req.params.id]
+    );
 
-    if (fetchError || !user) {
+    if (!existingRows[0]) {
       return res.status(404).json({
         success: false,
         message: 'User not found'
       });
     }
 
-    const { data: updatedUser, error: updateError } = await supabase
-      .from('users')
-      .update({ role, updatedAt: new Date().toISOString() })
-      .eq('id', req.params.id)
-      .select('id, name, email, role')
-      .single();
+    const { rows: updatedRows } = await pool.query(
+      'UPDATE users SET role = $1, "updatedAt" = $2 WHERE id = $3 RETURNING id, name, email, role',
+      [role, new Date().toISOString(), req.params.id]
+    );
 
-    if (updateError) throw updateError;
+    const updatedUser = updatedRows[0];
 
     res.json({
       success: true,
@@ -334,87 +339,57 @@ router.get('/trainers', async (req, res) => {
       limit = 20
     } = req.query;
 
-    let query = supabase
-      .from('trainers')
-      .select('*, userId:users!inner(id, name, email, "profileImage", "isActive")', { count: 'exact' });
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
     if (verified !== undefined && verified !== '') {
-      query = query.eq('isVerified', verified === 'true');
+      conditions.push(`t."isVerified" = $${i++}`);
+      values.push(verified === 'true');
     }
-    
+
     if (status !== undefined && status !== '') {
-      query = query.eq('isActive', status === 'active');
+      conditions.push(`t."isActive" = $${i++}`);
+      values.push(status === 'active');
     }
 
     if (search) {
-      // Need to filter within the joined users table or specialization
-      query = query.or(`specialization.ilike.%${search}%,users.name.ilike.%${search}%,users.email.ilike.%${search}%`);
+      conditions.push(`(t.specialization ILIKE $${i} OR u.name ILIKE $${i} OR u.email ILIKE $${i})`);
+      values.push(`%${search}%`);
+      i++;
     }
 
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const to = skip + parseInt(limit) - 1;
+    values.push(parseInt(limit), skip);
 
-    const { data: trainersRaw, count, error } = await query
-      .order('createdAt', { ascending: false })
-      .range(skip, to);
+    const { rows } = await pool.query(`
+      SELECT t.*,
+        json_build_object('id', u.id, 'name', u.name, 'email', u.email, 'profileImage', u."profileImage", 'isActive', u."isActive") AS "userId",
+        COUNT(*) OVER()::int AS "fullCount"
+      FROM trainers t
+      JOIN users u ON u.id = t."userId"
+      ${where}
+      ORDER BY t."createdAt" DESC
+      LIMIT $${i++} OFFSET $${i++}
+    `, values);
 
-    if (error) {
-      // If error occurs due to the .or across foreign tables, we fallback to in-memory filtering for simplicity
-      console.warn("Foreign table OR query failed, fetching all and filtering in-memory");
-      
-      let fallbackQuery = supabase
-        .from('trainers')
-        .select('*, userId:users!inner(id, name, email, "profileImage", "isActive")')
-        .order('createdAt', { ascending: false });
-        
-      if (verified !== undefined && verified !== '') {
-        fallbackQuery = fallbackQuery.eq('isVerified', verified === 'true');
-      }
-      
-      if (status !== undefined && status !== '') {
-        fallbackQuery = fallbackQuery.eq('isActive', status === 'active');
-      }
-
-      const { data: allTrainers, error: fallbackError } = await fallbackQuery;
-      if (fallbackError) throw fallbackError;
-
-      let filtered = allTrainers;
-      if (search) {
-        const s = search.toLowerCase();
-        filtered = allTrainers.filter(t => 
-          (t.specialization && t.specialization.toLowerCase().includes(s)) ||
-          (t.userId?.name && t.userId.name.toLowerCase().includes(s)) ||
-          (t.userId?.email && t.userId.email.toLowerCase().includes(s))
-        );
-      }
-
-      const paginatedTrainers = filtered.slice(skip, skip + parseInt(limit)).map(t => ({ ...t, _id: t.id }));
-
-      return res.json({
-        success: true,
-        trainers: paginatedTrainers,
-        count: paginatedTrainers.length,
-        pagination: {
-          currentPage: parseInt(page),
-          totalPages: Math.ceil(filtered.length / parseInt(limit)),
-          totalTrainers: filtered.length,
-          hasNext: skip + paginatedTrainers.length < filtered.length,
-          hasPrev: parseInt(page) > 1
-        }
-      });
-    }
-
-    const mappedTrainers = trainersRaw.map(t => ({ ...t, _id: t.id }));
+    const count = rows.length ? rows[0].fullCount : 0;
+    const trainers = rows.map(row => {
+      const { fullCount, ...rest } = row;
+      return { ...rest, _id: row.id };
+    });
+    const to = skip + trainers.length - 1;
 
     res.json({
       success: true,
-      trainers: mappedTrainers,
-      count: mappedTrainers.length,
+      trainers,
+      count: trainers.length,
       pagination: {
         currentPage: parseInt(page),
-        totalPages: Math.ceil((count || 0) / parseInt(limit)),
-        totalTrainers: count || 0,
-        hasNext: to < (count || 0) - 1,
+        totalPages: Math.ceil(count / parseInt(limit)),
+        totalTrainers: count,
+        hasNext: to < count - 1,
         hasPrev: parseInt(page) > 1
       }
     });
@@ -445,33 +420,23 @@ router.put('/trainers/:id/verify', [
       });
     }
 
-    const { isVerified, notes } = req.body;
+    const { isVerified } = req.body;
 
-    const { data: trainer, error: fetchError } = await supabase
-      .from('trainers')
-      .select('*')
-      .eq('id', req.params.id)
-      .single();
+    const { rows: existingRows } = await pool.query('SELECT * FROM trainers WHERE id = $1', [req.params.id]);
 
-    if (fetchError || !trainer) {
+    if (!existingRows[0]) {
       return res.status(404).json({
         success: false,
         message: 'Trainer not found'
       });
     }
 
-    // You could save verificationHistory in another table or as jsonb
-    const { data: updatedTrainer, error: updateError } = await supabase
-      .from('trainers')
-      .update({ 
-        isVerified, 
-        updatedAt: new Date().toISOString() 
-      })
-      .eq('id', req.params.id)
-      .select()
-      .single();
+    const { rows: updatedRows } = await pool.query(
+      'UPDATE trainers SET "isVerified" = $1, "updatedAt" = $2 WHERE id = $3 RETURNING *',
+      [isVerified, new Date().toISOString(), req.params.id]
+    );
 
-    if (updateError) throw updateError;
+    const updatedTrainer = updatedRows[0];
 
     res.json({
       success: true,
@@ -502,67 +467,48 @@ router.get('/sessions', async (req, res) => {
       limit = 20
     } = req.query;
 
-    let query = supabase
-      .from('sessions')
-      .select('*, userId:users!sessions_userId_fkey(id, name, email), trainerId:users!sessions_trainerId_fkey(id, name, email)', { count: 'exact' });
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
-    if (status) query = query.eq('status', status);
-    if (type) query = query.eq('type', type);
-    if (dateFrom) query = query.gte('date', new Date(dateFrom).toISOString());
-    if (dateTo) query = query.lte('date', new Date(dateTo).toISOString());
+    if (status) { conditions.push(`s.status = $${i++}`); values.push(status); }
+    if (type) { conditions.push(`s.type = $${i++}`); values.push(type); }
+    if (dateFrom) { conditions.push(`s.date >= $${i++}`); values.push(new Date(dateFrom).toISOString()); }
+    if (dateTo) { conditions.push(`s.date <= $${i++}`); values.push(new Date(dateTo).toISOString()); }
 
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const to = skip + parseInt(limit) - 1;
+    values.push(parseInt(limit), skip);
 
-    const { data: sessionsRaw, count, error } = await query
-      .order('date', { ascending: false })
-      .range(skip, to);
+    const { rows } = await pool.query(`
+      SELECT s.*,
+        json_build_object('id', su.id, 'name', su.name, 'email', su.email) AS "userId",
+        json_build_object('id', tu.id, 'name', tu.name, 'email', tu.email) AS "trainerId",
+        COUNT(*) OVER()::int AS "fullCount"
+      FROM sessions s
+      JOIN users su ON su.id = s."userId"
+      JOIN users tu ON tu.id = s."trainerId"
+      ${where}
+      ORDER BY s.date DESC
+      LIMIT $${i++} OFFSET $${i++}
+    `, values);
 
-    if (error) {
-      console.warn("Foreign key specific query failed, trying standard relational join...");
-      // Fallback if foreign keys are not named conventionally
-      let fallbackQuery = supabase
-        .from('sessions')
-        .select('*')
-        .order('date', { ascending: false });
-        
-      if (status) fallbackQuery = fallbackQuery.eq('status', status);
-      if (type) fallbackQuery = fallbackQuery.eq('type', type);
-      if (dateFrom) fallbackQuery = fallbackQuery.gte('date', new Date(dateFrom).toISOString());
-      if (dateTo) fallbackQuery = fallbackQuery.lte('date', new Date(dateTo).toISOString());
-
-      const { data: allSessions, error: fbError } = await fallbackQuery;
-      if (fbError) throw fbError;
-
-      // We'd have to manually fetch users if joining doesn't work, but let's assume it works in one format or another
-      // Supabase supports `userId:users!userId(...)` or `users!userId(...)`. Let's just return what we have.
-      const paginated = allSessions.slice(skip, skip + parseInt(limit)).map(s => ({...s, _id: s.id}));
-      
-      return res.json({
-        success: true,
-        sessions: paginated,
-        count: paginated.length,
-        pagination: {
-          currentPage: parseInt(page),
-          totalPages: Math.ceil(allSessions.length / parseInt(limit)),
-          totalSessions: allSessions.length,
-          hasNext: skip + paginated.length < allSessions.length,
-          hasPrev: parseInt(page) > 1
-        }
-      });
-    }
-
-    const mappedSessions = sessionsRaw.map(s => ({ ...s, _id: s.id }));
+    const count = rows.length ? rows[0].fullCount : 0;
+    const sessions = rows.map(row => {
+      const { fullCount, ...rest } = row;
+      return { ...rest, _id: row.id };
+    });
+    const to = skip + sessions.length - 1;
 
     res.json({
       success: true,
-      sessions: mappedSessions,
-      count: mappedSessions.length,
+      sessions,
+      count: sessions.length,
       pagination: {
         currentPage: parseInt(page),
-        totalPages: Math.ceil((count || 0) / parseInt(limit)),
-        totalSessions: count || 0,
-        hasNext: to < (count || 0) - 1,
+        totalPages: Math.ceil(count / parseInt(limit)),
+        totalSessions: count,
+        hasNext: to < count - 1,
         hasPrev: parseInt(page) > 1
       }
     });
@@ -589,34 +535,39 @@ router.get('/bookings', async (req, res) => {
       limit = 20
     } = req.query;
 
-    let query = supabase
-      .from('bookings')
-      .select('*', { count: 'exact' });
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
-    if (status) query = query.eq('status', status);
-    if (paymentStatus) query = query.eq('paymentStatus', paymentStatus);
-    if (sessionType) query = query.eq('sessionType', sessionType);
+    if (status) { conditions.push(`status = $${i++}`); values.push(status); }
+    if (paymentStatus) { conditions.push(`"paymentStatus" = $${i++}`); values.push(paymentStatus); }
+    if (sessionType) { conditions.push(`"sessionType" = $${i++}`); values.push(sessionType); }
 
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const skip = (parseInt(page) - 1) * parseInt(limit);
-    const to = skip + parseInt(limit) - 1;
+    values.push(parseInt(limit), skip);
 
-    const { data: bookingsRaw, count, error } = await query
-      .order('createdAt', { ascending: false })
-      .range(skip, to);
+    const { rows } = await pool.query(
+      `SELECT *, COUNT(*) OVER()::int AS "fullCount" FROM bookings ${where} ORDER BY "createdAt" DESC LIMIT $${i++} OFFSET $${i++}`,
+      values
+    );
 
-    if (error) throw error;
-
-    const mappedBookings = bookingsRaw.map(b => ({ ...b, _id: b.id }));
+    const count = rows.length ? rows[0].fullCount : 0;
+    const bookings = rows.map(row => {
+      const { fullCount, ...rest } = row;
+      return { ...rest, _id: row.id };
+    });
+    const to = skip + bookings.length - 1;
 
     res.json({
       success: true,
-      bookings: mappedBookings,
-      count: mappedBookings.length,
+      bookings,
+      count: bookings.length,
       pagination: {
         currentPage: parseInt(page),
-        totalPages: Math.ceil((count || 0) / parseInt(limit)),
-        totalBookings: count || 0,
-        hasNext: to < (count || 0) - 1,
+        totalPages: Math.ceil(count / parseInt(limit)),
+        totalBookings: count,
+        hasNext: to < count - 1,
         hasPrev: parseInt(page) > 1
       }
     });

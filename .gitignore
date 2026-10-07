@@ -31,9 +31,17 @@ npm-debug.log*
 # Debug
 *.pem
 
+# Contains real user emails/password hashes restored from the old Supabase backup - keep local only
+server/migrations/neon_data_import.sql
+
 # Avatar subproject
 copy_avatar_new1/ai-service/venv/
 copy_avatar_new1/backend/data/
 copy_avatar_new1/backend/node_modules/
 copy_avatar_new1/frontend/.next/
 copy_avatar_new1/frontend/node_modules/
+copy_avatar_new1/frontend/tsconfig.tsbuildinfo
+
+# Reference videos. The zip is over GitHub's 100 MB file limit.
+exercise_dataset.zip
+exercise_dataset/

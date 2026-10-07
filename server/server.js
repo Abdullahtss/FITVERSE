@@ -6,7 +6,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { createServer } = require('http');
 const { Server } = require('socket.io');
-const supabase = require('./config/supabase'); // Import Supabase client
+const pool = require('./config/db');
 
 // Load environment variables
 dotenv.config();
@@ -63,13 +63,19 @@ app.use('/api/upload', require('./routes/upload'));
 app.use('/api/admin', require('./routes/admin'));
 
 // Health check endpoint
-app.get('/api/health', (req, res) => {
-  const dbStatus = supabase ? 'connected' : 'disconnected';
+app.get('/api/health', async (req, res) => {
+  let dbStatus = 'disconnected';
+  try {
+    await pool.query('SELECT 1');
+    dbStatus = 'connected';
+  } catch (err) {
+    console.error('Health check DB ping failed:', err.message);
+  }
 
   res.status(200).json({
     status: 'OK',
-    message: 'TRAINERLOCATOR Server is running',
-    database: `Supabase (${dbStatus})`,
+    message: 'FITVERSE Server is running',
+    database: `Postgres (${dbStatus})`,
     timestamp: new Date().toISOString()
   });
 });
@@ -146,7 +152,7 @@ app.use((req, res) => {
 const PORT = process.env.PORT || 5000;
 
 server.listen(PORT, () => {
-  console.log(`🚀 TRAINERLOCATOR Server running on port ${PORT}`);
+  console.log(`🚀 FITVERSE Server running on port ${PORT}`);
   console.log(`📍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🌐 Access server at: http://localhost:${PORT}`);
   console.log(`🏥 Health check: http://localhost:${PORT}/api/health`);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useAppStore } from '@/store/appStore';
 import type { Exercise } from '@shared/types';
 import axios from 'axios';
@@ -10,6 +10,12 @@ const API = process.env.NODE_ENV === 'development' ? 'http://localhost:4000' : '
 
 const CATEGORIES = ['strength','cardio','yoga','martial_arts','boxing','stretching','dance','custom'];
 const DIFFICULTIES = ['beginner','intermediate','advanced'];
+
+const isTrained = (ex: Exercise) => Boolean(ex.template_id);
+
+function titleCase(s: string) {
+  return s.replace(/\b\w/g, c => c.toUpperCase());
+}
 
 function AddExerciseModal({ onClose, onCreated }: { onClose: () => void; onCreated: (ex: Exercise) => void }) {
   const [name,        setName]        = useState('');
@@ -26,7 +32,7 @@ function AddExerciseModal({ onClose, onCreated }: { onClose: () => void; onCreat
       const { data } = await axios.post(`${API}/api/exercises`, {
         name: name.trim(), category, difficulty, description,
       });
-      toast.success(`"${data.data.name}" added!`);
+      toast.success(`"${data.data.name}" added`);
       onCreated(data.data);
     } catch (err: any) {
       toast.error(err?.response?.data?.error ?? 'Failed to create exercise');
@@ -35,60 +41,51 @@ function AddExerciseModal({ onClose, onCreated }: { onClose: () => void; onCreat
     }
   };
 
+  const field = 'w-full bg-dark-900 border border-dark-500 px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-400';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="glass w-full max-w-md p-6 rounded-xl shadow-xl">
-        <div className="flex items-center justify-between mb-5">
-          <h3 className="text-lg font-bold text-white">New Exercise</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-white text-xl leading-none">×</button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+      <div className="panel w-full max-w-md p-6">
+        <div className="flex items-baseline justify-between mb-5">
+          <h3 className="text-xl text-white">New exercise</h3>
+          <button onClick={onClose} className="text-sm text-[#9a9086] hover:text-white">Close</button>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="text-xs text-slate-400 mb-1 block">Name *</label>
+            <label className="text-[11px] uppercase tracking-wider text-[#9a9086] mb-1 block">Name</label>
             <input
               value={name} onChange={e => setName(e.target.value)}
               placeholder="e.g. Bicep Curl"
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-400"
+              className={field}
               required
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-slate-400 mb-1 block">Category</label>
-              <select
-                value={category} onChange={e => setCategory(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-400"
-              >
+              <label className="text-[11px] uppercase tracking-wider text-[#9a9086] mb-1 block">Category</label>
+              <select value={category} onChange={e => setCategory(e.target.value)} className={field}>
                 {CATEGORIES.map(c => <option key={c} value={c}>{c.replace('_',' ')}</option>)}
               </select>
             </div>
             <div>
-              <label className="text-xs text-slate-400 mb-1 block">Difficulty</label>
-              <select
-                value={difficulty} onChange={e => setDifficulty(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-400"
-              >
+              <label className="text-[11px] uppercase tracking-wider text-[#9a9086] mb-1 block">Difficulty</label>
+              <select value={difficulty} onChange={e => setDifficulty(e.target.value)} className={field}>
                 {DIFFICULTIES.map(d => <option key={d} value={d}>{d}</option>)}
               </select>
             </div>
           </div>
           <div>
-            <label className="text-xs text-slate-400 mb-1 block">Description (optional)</label>
+            <label className="text-[11px] uppercase tracking-wider text-[#9a9086] mb-1 block">Notes (optional)</label>
             <textarea
               value={description} onChange={e => setDescription(e.target.value)}
               rows={2}
-              placeholder="Brief description…"
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-brand-400 resize-none"
+              className={`${field} resize-none`}
             />
           </div>
           <div className="flex gap-3 pt-1">
-            <button type="button" onClick={onClose}
-              className="flex-1 py-2 rounded-lg border border-slate-600 text-slate-400 hover:text-white text-sm transition-colors">
-              Cancel
-            </button>
-            <button type="submit" disabled={saving || !name.trim()}
-              className="flex-1 py-2 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition-colors disabled:opacity-50">
-              {saving ? 'Saving…' : 'Create Exercise'}
+            <button type="button" onClick={onClose} className="btn btn-ghost flex-1">Cancel</button>
+            <button type="submit" disabled={saving || !name.trim()} className="btn btn-primary flex-1">
+              {saving ? 'Saving…' : 'Add'}
             </button>
           </div>
         </form>
@@ -97,11 +94,37 @@ function AddExerciseModal({ onClose, onCreated }: { onClose: () => void; onCreat
   );
 }
 
+function VariationRow({ ex, selected, onSelect }: { ex: Exercise; selected: boolean; onSelect: () => void }) {
+  const trained = isTrained(ex);
+  return (
+    <button
+      onClick={onSelect}
+      className={`w-full py-2.5 px-3 text-left flex items-center justify-between gap-3 border-b border-dark-600 last:border-b-0 ${
+        selected ? 'bg-brand-900/40 text-white' : 'text-[#d8cfc4] hover:bg-dark-700 hover:text-white'
+      }`}
+    >
+      <div className="min-w-0">
+        <div className="text-sm truncate">{ex.name}</div>
+        <div className="text-[11px] text-[#7d746b] mt-0.5 capitalize truncate">
+          {[ex.equipment, ex.difficulty, ex.mechanic].filter(Boolean).join('  ·  ')}
+        </div>
+      </div>
+      <span className={`text-[10px] uppercase tracking-wider shrink-0 ${trained ? 'text-accent-green' : 'text-[#6b645c]'}`}>
+        {trained ? 'Ready' : 'Not trained'}
+      </span>
+    </button>
+  );
+}
+
 export function HomePage() {
   const { exercises, selectedExercise, setSelectedExercise, setMode, setExercises } = useAppStore();
   const [showModal, setShowModal] = useState(false);
 
-  const categories = Array.from(new Set(exercises.map(e => e.category)));
+  const [muscle, setMuscle] = useState<string | null>(null);
+  const [movement, setMovement] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [trainedOnly, setTrainedOnly] = useState(false);
+  const [equipment, setEquipment] = useState('all');
 
   const handleExerciseCreated = (ex: Exercise) => {
     setExercises([...exercises, ex]);
@@ -109,8 +132,73 @@ export function HomePage() {
     setShowModal(false);
   };
 
+  const pool = useMemo(
+    () => (trainedOnly ? exercises.filter(isTrained) : exercises),
+    [exercises, trainedOnly]
+  );
+
+  const muscleGroups = useMemo(() => {
+    const map = new Map<string, { variations: number; trained: number }>();
+    for (const ex of pool) {
+      const key = ex.muscle_group || 'other';
+      const entry = map.get(key) || { variations: 0, trained: 0 };
+      entry.variations += 1;
+      if (isTrained(ex)) entry.trained += 1;
+      map.set(key, entry);
+    }
+    return Array.from(map.entries())
+      .map(([name, v]) => ({ name, ...v }))
+      .sort((a, b) => b.variations - a.variations);
+  }, [pool]);
+
+  const movements = useMemo(() => {
+    if (!muscle) return [];
+    const map = new Map<string, { variations: number; trained: number }>();
+    for (const ex of pool) {
+      if ((ex.muscle_group || 'other') !== muscle) continue;
+      const key = ex.movement || 'Other';
+      const entry = map.get(key) || { variations: 0, trained: 0 };
+      entry.variations += 1;
+      if (isTrained(ex)) entry.trained += 1;
+      map.set(key, entry);
+    }
+    return Array.from(map.entries())
+      .map(([name, v]) => ({ name, ...v }))
+      .sort((a, b) => b.variations - a.variations);
+  }, [pool, muscle]);
+
+  const equipmentOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const ex of pool) if (ex.equipment) set.add(ex.equipment);
+    return ['all', ...Array.from(set).sort()];
+  }, [pool]);
+
+  const searchResults = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    if (!term) return null;
+    return pool
+      .filter(ex => ex.name.toLowerCase().includes(term))
+      .slice(0, 60);
+  }, [pool, search]);
+
+  const variations = useMemo(() => {
+    if (!muscle || !movement) return [];
+    return pool
+      .filter(ex =>
+        (ex.muscle_group || 'other') === muscle &&
+        (ex.movement || 'Other') === movement &&
+        (equipment === 'all' || ex.equipment === equipment)
+      )
+      .sort((a, b) => Number(isTrained(b)) - Number(isTrained(a)) || a.name.localeCompare(b.name));
+  }, [pool, muscle, movement, equipment]);
+
+  const totalTrained = useMemo(() => exercises.filter(isTrained).length, [exercises]);
+  const selectedTrained = selectedExercise ? isTrained(selectedExercise) : false;
+
+  const field = 'bg-dark-900 border border-dark-500 px-3 py-1.5 text-sm text-white focus:outline-none focus:border-brand-400';
+
   return (
-    <div className="min-h-screen flex flex-col p-6 max-w-5xl mx-auto">
+    <div className="min-h-screen flex flex-col">
       {showModal && (
         <AddExerciseModal
           onClose={() => setShowModal(false)}
@@ -118,87 +206,201 @@ export function HomePage() {
         />
       )}
 
-      {/* Header */}
-      <header className="mb-8 text-center">
-        <div className="inline-flex items-center gap-2 mb-3">
-          <div className="w-3 h-3 rounded-full bg-brand-400 animate-pulse-slow" />
-          <span className="text-brand-400 text-sm font-mono uppercase tracking-widest">AI-Powered</span>
+      <header className="border-b border-dark-600 px-6 py-5">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.22em] text-brand-400 mb-1">Fitverse</p>
+            <h1 className="text-4xl sm:text-5xl text-white leading-none">Floor coach</h1>
+          </div>
+          <p className="text-sm text-[#9a9086] pb-1">
+            {totalTrained} ready to coach
+            <span className="text-dark-500 mx-2">/</span>
+            {exercises.length} in the book
+          </p>
         </div>
-        <h1 className="text-4xl font-bold text-white mb-2">Avatar Exercise Buddy</h1>
-        <p className="text-slate-400 text-lg">Demonstrate an exercise to train the AI, then get real-time coaching on your form.</p>
       </header>
 
-      {/* Exercise Selector */}
-      <section className="glass p-5 mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-brand-300">Select Exercise</h2>
-          <button
-            onClick={() => setShowModal(true)}
-            className="text-xs px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white font-medium transition-colors"
-          >
-            + New Exercise
-          </button>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-          {exercises.map(ex => (
+      <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-8 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-10">
+        <section>
+          <div className="flex flex-wrap items-center gap-2 mb-5">
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Find a variation"
+              className={`${field} w-52`}
+            />
             <button
-              key={ex.id}
-              onClick={() => setSelectedExercise(ex)}
-              className={`p-3 rounded-lg border text-left transition-all ${
-                selectedExercise?.id === ex.id
-                  ? 'border-brand-400 bg-brand-900/30 text-white'
-                  : 'border-slate-700 bg-slate-800/30 text-slate-300 hover:border-brand-600 hover:text-white'
+              onClick={() => setTrainedOnly(v => !v)}
+              className={`text-[11px] uppercase tracking-wider px-3 py-1.5 border ${
+                trainedOnly
+                  ? 'border-accent-green text-accent-green'
+                  : 'border-dark-500 text-[#9a9086] hover:text-white'
               }`}
             >
-              <div className="font-medium text-sm">{ex.name}</div>
-              <div className="text-xs text-slate-500 mt-1 capitalize">{ex.category} · {ex.difficulty}</div>
-              {(ex as any).template_id && (
-                <div className="text-xs text-accent-green mt-1">✓ Trained</div>
-              )}
+              {trainedOnly ? 'Showing ready' : 'Ready only'}
             </button>
-          ))}
-        </div>
-      </section>
+            <button onClick={() => setShowModal(true)} className="ml-auto text-[11px] uppercase tracking-wider text-[#9a9086] hover:text-white">
+              + Add exercise
+            </button>
+          </div>
 
-      {/* Mode Buttons */}
-      {selectedExercise && (
-        <section className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button
-            onClick={() => setMode('training')}
-            className="glass p-6 text-left hover:border-brand-400 transition-all group"
-          >
-            <div className="text-3xl mb-3">🎬</div>
-            <div className="font-bold text-lg text-white group-hover:text-brand-300">Training Mode</div>
-            <div className="text-slate-400 text-sm mt-1">Demonstrate <span className="text-brand-300">{selectedExercise.name}</span> to teach the AI your form, timing, and range of motion.</div>
-          </button>
-
-          <button
-            onClick={() => setMode('coaching')}
-            disabled={!(selectedExercise as any).template_id}
-            className="glass p-6 text-left hover:border-accent-green transition-all group disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <div className="text-3xl mb-3">🤖</div>
-            <div className="font-bold text-lg text-white group-hover:text-accent-green">Coach Mode</div>
-            <div className="text-slate-400 text-sm mt-1">
-              {(selectedExercise as any).template_id
-                ? `Get real-time AI feedback on your ${selectedExercise.name} form.`
-                : 'Train this exercise first to enable coaching.'}
+          {!searchResults && (muscle || movement) && (
+            <div className="flex items-center gap-2 mb-4 text-xs text-[#9a9086]">
+              <button
+                onClick={() => { setMuscle(null); setMovement(null); }}
+                className="hover:text-white"
+              >
+                All groups
+              </button>
+              {muscle && (
+                <>
+                  <span className="text-dark-500">/</span>
+                  <button
+                    onClick={() => setMovement(null)}
+                    className={movement ? 'hover:text-white capitalize' : 'text-white capitalize'}
+                  >
+                    {titleCase(muscle)}
+                  </button>
+                </>
+              )}
+              {movement && (
+                <>
+                  <span className="text-dark-500">/</span>
+                  <span className="text-white">{movement}</span>
+                </>
+              )}
             </div>
-          </button>
+          )}
+
+          {searchResults ? (
+            <div className="panel max-h-[28rem] overflow-y-auto">
+              {searchResults.length === 0 && (
+                <p className="text-[#9a9086] text-sm px-4 py-8">Nothing matches “{search}”.</p>
+              )}
+              {searchResults.map(ex => (
+                <VariationRow
+                  key={ex.id}
+                  ex={ex}
+                  selected={selectedExercise?.id === ex.id}
+                  onSelect={() => setSelectedExercise(ex)}
+                />
+              ))}
+            </div>
+          ) : !muscle ? (
+            <div className="panel divide-y divide-dark-600">
+              {muscleGroups.map((g, i) => (
+                <button
+                  key={g.name}
+                  onClick={() => { setMuscle(g.name); setMovement(null); }}
+                  className="w-full px-4 py-3 flex items-baseline gap-4 text-left hover:bg-dark-700"
+                >
+                  <span className="text-[11px] text-[#6b645c] w-6 tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1 font-display text-lg text-white">{titleCase(g.name)}</span>
+                  <span className="text-[12px] text-[#9a9086] tabular-nums">{g.variations}</span>
+                  {g.trained > 0 && (
+                    <span className="text-[11px] text-accent-green tabular-nums w-16 text-right">{g.trained} ready</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          ) : !movement ? (
+            <div className="panel divide-y divide-dark-600">
+              {movements.map((m, i) => (
+                <button
+                  key={m.name}
+                  onClick={() => setMovement(m.name)}
+                  className="w-full px-4 py-3 flex items-baseline gap-4 text-left hover:bg-dark-700"
+                >
+                  <span className="text-[11px] text-[#6b645c] w-6 tabular-nums">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1 font-display text-lg text-white">{m.name}</span>
+                  <span className="text-[12px] text-[#9a9086] tabular-nums">{m.variations}</span>
+                  {m.trained > 0 && (
+                    <span className="text-[11px] text-accent-green tabular-nums w-16 text-right">{m.trained} ready</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="text-[11px] uppercase tracking-wider text-[#9a9086]">Gear</span>
+                <select
+                  value={equipment}
+                  onChange={e => setEquipment(e.target.value)}
+                  className={field}
+                >
+                  {equipmentOptions.map(opt => (
+                    <option key={opt} value={opt}>{opt === 'all' ? 'Any' : opt}</option>
+                  ))}
+                </select>
+                <span className="text-[12px] text-[#6b645c]">{variations.length} shown</span>
+              </div>
+              <div className="panel max-h-[28rem] overflow-y-auto">
+                {variations.length === 0 && (
+                  <p className="text-[#9a9086] text-sm px-4 py-8">Nothing for that equipment filter.</p>
+                )}
+                {variations.map(ex => (
+                  <VariationRow
+                    key={ex.id}
+                    ex={ex}
+                    selected={selectedExercise?.id === ex.id}
+                    onSelect={() => setSelectedExercise(ex)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </section>
-      )}
 
-      {!selectedExercise && (
-        <div className="text-center text-slate-500 mt-10">
-          <div className="text-5xl mb-4">☝️</div>
-          <p>Select an exercise above to get started.</p>
-        </div>
-      )}
+        <aside className="lg:sticky lg:top-8 h-fit">
+          {selectedExercise ? (
+            <div className="border-t-2 border-brand-500 pt-4">
+              <p className="text-[11px] uppercase tracking-wider text-[#9a9086] mb-1">On the floor</p>
+              <p className="text-2xl font-display text-white leading-tight mb-2" style={{ textTransform: 'none', letterSpacing: 0 }}>
+                {selectedExercise.name}
+              </p>
+              <p className="text-xs text-[#9a9086] capitalize mb-4">
+                {[selectedExercise.muscle_group, selectedExercise.movement, selectedExercise.equipment]
+                  .filter(Boolean).join('  ·  ')}
+              </p>
+              <p className={`text-[11px] uppercase tracking-wider mb-6 ${selectedTrained ? 'text-accent-green' : 'text-[#6b645c]'}`}>
+                {selectedTrained ? 'Coach is ready' : 'Needs a template first'}
+              </p>
+              <div className="flex flex-col gap-2">
+                <button onClick={() => setMode('training')} className="btn btn-ghost w-full">
+                  Record a demo
+                </button>
+                <button
+                  onClick={() => setMode('coaching')}
+                  disabled={!selectedTrained}
+                  className="btn btn-primary w-full"
+                >
+                  Start coaching
+                </button>
+              </div>
+              {!selectedTrained && (
+                <p className="text-[11px] text-[#6b645c] mt-3">
+                  Record a demo, or pick a variation marked ready.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="border-t border-dark-600 pt-4">
+              <p className="text-sm text-[#9a9086] leading-relaxed">
+                Open a muscle group, pick the movement, then the exact variation. Coaching stays locked until that variation has a template.
+              </p>
+            </div>
+          )}
+        </aside>
+      </main>
 
-      {/* Footer hint */}
-      <div className="mt-auto pt-8 text-center text-slate-600 text-xs">
-        Pose detection runs locally in your browser • No video is uploaded
-      </div>
+      <footer className="px-6 py-4 text-[11px] text-[#5c564e] border-t border-dark-600">
+        <div className="max-w-6xl mx-auto">Pose stays in the browser. Nothing is uploaded.</div>
+      </footer>
     </div>
   );
 }

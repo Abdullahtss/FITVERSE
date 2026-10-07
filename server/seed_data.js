@@ -1,4 +1,5 @@
-const supabase = require('./config/supabase');
+const User = require('./models/User');
+const Trainer = require('./models/Trainer');
 const bcrypt = require('bcryptjs');
 
 // Helper to hash password
@@ -162,15 +163,17 @@ const seedData = async () => {
             };
 
             // Check if exists
-            const { data: existing } = await supabase.from('users').select('id').eq('email', t.email).single();
+            const existing = await User.findOne({ email: t.email });
 
             let userId;
             if (existing) {
                 console.log(`  User ${t.email} already exists.`);
                 userId = existing.id;
             } else {
-                const { data: newUser, error: userError } = await supabase.from('users').insert([userPayload]).select().single();
-                if (userError) {
+                let newUser;
+                try {
+                    newUser = await User.create(userPayload);
+                } catch (userError) {
                     console.error(`  Error creating user ${t.name}:`, userError.message);
                     continue;
                 }
@@ -191,13 +194,13 @@ const seedData = async () => {
             };
 
             // Check if trainer profile exists
-            const { data: existingProfile } = await supabase.from('trainers').select('id').eq('userId', userId).single();
+            const existingProfile = await Trainer.findByUserId(userId);
             if (!existingProfile) {
-                const { error: trainerError } = await supabase.from('trainers').insert([trainerPayload]);
-                if (trainerError) {
-                    console.error(`  Error creating trainer profile for ${t.name}:`, trainerError.message);
-                } else {
+                try {
+                    await Trainer.create(trainerPayload);
                     console.log(`  Trainer profile created for ${t.name}`);
+                } catch (trainerError) {
+                    console.error(`  Error creating trainer profile for ${t.name}:`, trainerError.message);
                 }
             } else {
                 console.log(`  Trainer profile already exists for ${t.name}`);
@@ -219,15 +222,15 @@ const seedData = async () => {
             };
 
             // Check if exists
-            const { data: existing } = await supabase.from('users').select('id').eq('email', s.email).single();
+            const existing = await User.findOne({ email: s.email });
             if (existing) {
                 console.log(`  Student ${s.email} already exists.`);
             } else {
-                const { data: newUser, error: userError } = await supabase.from('users').insert([userPayload]).select().single();
-                if (userError) {
-                    console.error(`  Error creating student ${s.name}:`, userError.message);
-                } else {
+                try {
+                    await User.create(userPayload);
                     console.log(`  Student created: ${s.name} (${s.email})`);
+                } catch (userError) {
+                    console.error(`  Error creating student ${s.name}:`, userError.message);
                 }
             }
         }

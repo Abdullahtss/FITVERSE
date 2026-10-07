@@ -4,20 +4,87 @@ import './App.css';
 import TrainerDashboard from './components/trainer/TrainerDashboard';
 import UserDashboard from './components/user/StudentDashboard'; // Renamed import to avoid conflict
 import Profile from './components/common/Profile';
-import TrainerLocator from './components/common/TrainerLocator';
+import Fitverse from './components/common/Fitverse';
 import AdminDashboard from './components/admin/AdminDashboard';
 
 // Set up axios defaults
 axios.defaults.baseURL = import.meta.env.VITE_API_URL || '/api';
 axios.defaults.headers.common['Content-Type'] = 'application/json';
 
+// AI Fitness Avatar with Skeletal Tracking
+const AIAvatarPose = ({ pose = 'standing', color = '#a855f7', delay = 0 }) => {
+  const poses = {
+    standing: { shoulders: [0, 0], elbows: [0, 30], wrists: [0, 60], hips: [0, 80], knees: [0, 120], ankles: [0, 150] },
+    squatting: { shoulders: [0, 0], elbows: [20, 20], wrists: [40, 40], hips: [0, 40], knees: [0, 100], ankles: [0, 150] },
+    lifting: { shoulders: [-20, -20], elbows: [-60, -60], wrists: [-90, -90], hips: [0, 80], knees: [0, 120], ankles: [0, 150] },
+  };
+
+  const p = poses[pose] || poses.standing;
+
+  return (
+    <svg viewBox="0 0 100 200" style={{ width: '120px', height: '200px', opacity: 0.6 }}>
+      <defs>
+        <style>{`
+          @keyframes pose-${color.replace('#', '')}-${delay} {
+            0%, 100% { transform: rotate(0deg); transform-origin: 50px 100px; }
+            25% { transform: rotate(-3deg); transform-origin: 50px 100px; }
+            75% { transform: rotate(3deg); transform-origin: 50px 100px; }
+          }
+        `}</style>
+      </defs>
+
+      {/* Head */}
+      <circle cx="50" cy="15" r="8" fill={color} opacity="0.8" />
+
+      {/* Spine */}
+      <line x1="50" y1="23" x2="50" y2={80 + p.hips[1]} stroke={color} strokeWidth="1.5" opacity="0.6" />
+
+      {/* Left Arm */}
+      <line x1="50" y1="30" x2={50 - p.elbows[0]} y2={30 + p.elbows[1]} stroke={color} strokeWidth="1.5" opacity="0.7" />
+      <line x1={50 - p.elbows[0]} y1={30 + p.elbows[1]} x2={50 - p.wrists[0]} y2={30 + p.wrists[1]} stroke={color} strokeWidth="1.5" opacity="0.5" />
+
+      {/* Right Arm */}
+      <line x1="50" y1="30" x2={50 + p.elbows[0]} y2={30 + p.elbows[1]} stroke={color} strokeWidth="1.5" opacity="0.7" />
+      <line x1={50 + p.elbows[0]} y1={30 + p.elbows[1]} x2={50 + p.wrists[0]} y2={30 + p.wrists[1]} stroke={color} strokeWidth="1.5" opacity="0.5" />
+
+      {/* Left Leg */}
+      <line x1="48" y1={80 + p.hips[1]} x2="45" y2={80 + p.knees[1]} stroke={color} strokeWidth="1.5" opacity="0.7" />
+      <line x1="45" y1={80 + p.knees[1]} x2="44" y2={80 + p.ankles[1]} stroke={color} strokeWidth="1.5" opacity="0.5" />
+
+      {/* Right Leg */}
+      <line x1="52" y1={80 + p.hips[1]} x2="55" y2={80 + p.knees[1]} stroke={color} strokeWidth="1.5" opacity="0.7" />
+      <line x1="55" y1={80 + p.knees[1]} x2="56" y2={80 + p.ankles[1]} stroke={color} strokeWidth="1.5" opacity="0.5" />
+
+      {/* Joints */}
+      <circle cx="50" cy="15" r="1.5" fill={color} opacity="0.9" />
+      <circle cx="50" cy="30" r="1.2" fill={color} opacity="0.8" />
+      <circle cx={50 - p.elbows[0]} cy={30 + p.elbows[1]} r="1" fill={color} opacity="0.7" />
+      <circle cx={50 + p.elbows[0]} cy={30 + p.elbows[1]} r="1" fill={color} opacity="0.7" />
+      <circle cx="48" cy={80 + p.hips[1]} r="1.2" fill={color} opacity="0.8" />
+      <circle cx="52" cy={80 + p.hips[1]} r="1.2" fill={color} opacity="0.8" />
+    </svg>
+  );
+};
+
 // Floating Animation Component
 const FloatingElements = () => {
   return (
     <div className="floating-elements">
-      <div className="floating-shape shape-1"></div>
-      <div className="floating-shape shape-2"></div>
-      <div className="floating-shape shape-3"></div>
+      <div className="floating-shape shape-1" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ animation: 'float 8s infinite ease-in-out', transform: 'translateY(-50px)', opacity: 0.7 }}>
+          <AIAvatarPose pose="standing" color="#a855f7" delay={0} />
+        </div>
+      </div>
+      <div className="floating-shape shape-2" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ animation: 'float 10s infinite ease-in-out', delay: '2s', opacity: 0.6 }}>
+          <AIAvatarPose pose="squatting" color="#ec4899" delay={1} />
+        </div>
+      </div>
+      <div className="floating-shape shape-3" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ animation: 'float 12s infinite ease-in-out', delay: '4s', opacity: 0.6 }}>
+          <AIAvatarPose pose="lifting" color="#06b6d4" delay={2} />
+        </div>
+      </div>
       <div className="floating-shape shape-4"></div>
       <div className="floating-shape shape-5"></div>
     </div>
@@ -32,7 +99,7 @@ const Navigation = ({ user, onLogout, onNavigate }) => {
       <div className="nav-container">
         <div className="nav-brand" onClick={() => onNavigate('welcome')}>
           <div className="brand-icon">💪</div>
-          <h2>TrainerLocator</h2>
+          <h2>FITVERSE</h2>
         </div>
         <div className="nav-links">
           {user ? (
@@ -246,7 +313,7 @@ const Register = ({ onRegister, onNavigate }) => {
       <div className="auth-background register-bg"></div>
       <div className="auth-card">
         <div className="auth-header">
-          <h2>Join TRAINERLOCATOR</h2>
+          <h2>Join FITVERSE</h2>
           <p>Start your transformation today</p>
         </div>
 
@@ -507,7 +574,7 @@ const Welcome = ({ onNavigate }) => {
 
       <div className="features-section">
         <div className="section-header">
-          <h2>Why Choose TRAINERLOCATOR?</h2>
+          <h2>Why Choose FITVERSE?</h2>
           <p>Experience the difference with our premium features</p>
         </div>
 
@@ -642,7 +709,7 @@ function App() {
         <div className="loading-content">
           <div className="loading-logo">
             <div className="logo-icon">💪</div>
-            <h2>TrainerLocator</h2>
+            <h2>FITVERSE</h2>
           </div>
           <div className="loading-spinner large"></div>
           <p>Preparing your fitness journey...</p>
@@ -660,7 +727,7 @@ function App() {
 
       <main className={currentPage !== 'welcome' ? 'main-content' : ''}>
         {currentPage === 'welcome' && (
-          <TrainerLocator onNavigate={handleNavigate} />
+          <Fitverse onNavigate={handleNavigate} />
         )}
         {currentPage === 'login' && (
           <Login onLogin={handleLogin} onNavigate={handleNavigate} />

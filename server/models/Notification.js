@@ -1,49 +1,41 @@
-const supabase = require('../config/supabase');
+const pool = require('../config/db');
+const { buildInsert, buildUpdate } = require('../utils/sql');
 
 class Notification {
   static async create(notificationData) {
-    const { data, error } = await supabase
-      .from('notifications')
-      .insert([notificationData])
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+    const { text, values } = buildInsert('notifications', notificationData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 
   static async find(query = {}) {
-    let builder = supabase.from('notifications').select('*');
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
-    if (query.recipient) builder = builder.eq('recipient', query.recipient);
-    if (query.isRead !== undefined) builder = builder.eq('isRead', query.isRead);
+    if (query.recipient) { conditions.push(`recipient = $${i++}`); values.push(query.recipient); }
+    if (query.isRead !== undefined) { conditions.push(`"isRead" = $${i++}`); values.push(query.isRead); }
 
-    // Sort by createdAt desc
-    builder = builder.order('createdAt', { ascending: false });
-
-    const { data, error } = await builder;
-    if (error) throw error;
-    return data;
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const { rows } = await pool.query(
+      `SELECT * FROM notifications ${where} ORDER BY "createdAt" DESC`,
+      values
+    );
+    return rows;
   }
 
   static async update(id, updateData) {
-    const { data, error } = await supabase
-      .from('notifications')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+    const { text, values } = buildUpdate('notifications', id, updateData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 
   static async markAllAsRead(recipientId) {
-    const { data, error } = await supabase
-      .from('notifications')
-      .update({ isRead: true })
-      .eq('recipient', recipientId);
-
-    if (error) throw error;
-    return data;
+    const { rows } = await pool.query(
+      'UPDATE notifications SET "isRead" = true WHERE recipient = $1 RETURNING *',
+      [recipientId]
+    );
+    return rows;
   }
 }
 

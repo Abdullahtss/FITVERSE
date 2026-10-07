@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+cameras.yaml
+cctv_alerts.db
+*.pt

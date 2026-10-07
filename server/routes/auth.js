@@ -7,7 +7,7 @@ const Trainer = require('../models/Trainer');
 const auth = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
-const supabase = require('../config/supabase');
+const { uploadFile } = require('../config/storage');
 const Tesseract = require('tesseract.js');
 
 const storage = multer.memoryStorage();
@@ -115,25 +115,12 @@ router.post('/register', upload.single('certificate'), [
         // File already validated as image/* by multer fileFilter above
       }
 
-      // Upload the certificate to Supabase
+      // Upload the certificate to R2
       const fileExt = path.extname(req.file.originalname);
       const fileName = `cert-new-${Date.now()}${fileExt}`;
       const filePath = `certificates/${fileName}`;
 
-      const { data, error } = await supabase.storage
-          .from('avatars')
-          .upload(filePath, req.file.buffer, {
-              contentType: req.file.mimetype,
-              upsert: true
-          });
-
-      if (error) throw error;
-
-      const { data: publicURLData } = supabase.storage
-          .from('avatars')
-          .getPublicUrl(filePath);
-
-      certificateUrl = publicURLData.publicUrl;
+      certificateUrl = await uploadFile(filePath, req.file.buffer, req.file.mimetype);
     }
 
     // Hash password

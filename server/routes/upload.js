@@ -2,7 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const supabase = require('../config/supabase'); // Import Supabase client
+const { uploadFile } = require('../config/storage');
 const auth = require('../middleware/auth');
 const Tesseract = require('tesseract.js'); // [NEW] Added for OCR extraction
 const Trainer = require('../models/Trainer'); // [NEW] Added to update trainer verification
@@ -45,40 +45,16 @@ router.post('/', auth, upload.single('image'), async (req, res) => {
         const fileName = `${req.user.id}-${Date.now()}${fileExt}`;
         const filePath = `avatars/${fileName}`;
 
-        console.log(`📤 Uploading file: ${fileName} to Supabase bucket 'avatars'`);
+        console.log(`📤 Uploading file: ${fileName} to R2 bucket`);
 
-        // Upload to Supabase Storage
-        const { data, error } = await supabase.storage
-            .from('avatars')
-            .upload(filePath, req.file.buffer, {
-                contentType: req.file.mimetype,
-                upsert: true
-            });
+        const imageUrl = await uploadFile(filePath, req.file.buffer, req.file.mimetype);
 
-        if (error) {
-            console.error('Supabase Storage Error:', error);
-            // Fallback: If 'avatars' bucket does not exist, try to default or warn user
-            if (error.message.includes('Bucket not found')) {
-                return res.status(500).json({
-                    success: false,
-                    message: 'Storage bucket "avatars" not found. Please create it in Supabase dashboard and make it public.'
-                });
-            }
-            throw error;
-        }
-
-        // Get Public URL
-        const { data: publicURLData } = supabase.storage
-            .from('avatars')
-            .getPublicUrl(filePath);
-
-        // If successful, return the URL
-        console.log('✅ Upload successful. URL:', publicURLData.publicUrl);
+        console.log('✅ Upload successful. URL:', imageUrl);
 
         res.json({
             success: true,
             message: 'Image uploaded successfully',
-            imageUrl: publicURLData.publicUrl
+            imageUrl
         });
 
     } catch (error) {
@@ -108,28 +84,10 @@ router.post('/certificate', auth, upload.single('certificate'), async (req, res)
         const fileName = `cert-${req.user.id}-${Date.now()}${fileExt}`;
         const filePath = `certificates/${fileName}`;
 
-        console.log(`📤 Uploading certificate: ${fileName} to Supabase bucket`);
+        console.log(`📤 Uploading certificate: ${fileName} to R2 bucket`);
 
-        // [EXPLANATION] We upload the file to Supabase. We reuse the 'avatars' bucket, 
-        // but store it cleanly inside a 'certificates/' folder path.
-        const { data, error } = await supabase.storage
-            .from('avatars')
-            .upload(filePath, req.file.buffer, {
-                contentType: req.file.mimetype,
-                upsert: true
-            });
-
-        if (error) {
-            console.error('Supabase Storage Error:', error);
-            throw error;
-        }
-
-        // [EXPLANATION] Get the public URL for the uploaded file so we can save it in the DB.
-        const { data: publicURLData } = supabase.storage
-            .from('avatars')
-            .getPublicUrl(filePath);
-            
-        const certificateUrl = publicURLData.publicUrl;
+        // [EXPLANATION] We upload the file to R2, stored cleanly inside a 'certificates/' folder path.
+        const certificateUrl = await uploadFile(filePath, req.file.buffer, req.file.mimetype);
 
         // [EXPLANATION] Initialize the Tesseract OCR AI. It reads the image buffer directly from memory.
         console.log('🔍 Starting OCR extraction on uploaded certificate...');

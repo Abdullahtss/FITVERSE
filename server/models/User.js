@@ -1,75 +1,48 @@
-const supabase = require('../config/supabase');
+const pool = require('../config/db');
+const { buildInsert, buildUpdate } = require('../utils/sql');
 
 class User {
   static async findOne(query) {
-    // Basic support for findOne({ email: ... })
-    // Query builder could be complex, but for now we handle specific cases used in app
-    let builder = supabase.from('users').select('*');
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
     if (query.email) {
-      builder = builder.eq('email', query.email);
+      conditions.push(`email = $${i++}`);
+      values.push(query.email);
     }
-
     if (query._id || query.id) {
-      builder = builder.eq('id', query._id || query.id);
+      conditions.push(`id = $${i++}`);
+      values.push(query._id || query.id);
     }
-
-    // Add other fields as needed
     for (const key in query) {
       if (key !== 'email' && key !== '_id' && key !== 'id') {
-        builder = builder.eq(key, query[key]);
+        conditions.push(`"${key}" = $${i++}`);
+        values.push(query[key]);
       }
     }
 
-    const { data, error } = await builder.single();
-    if (error) {
-      if (error.code === 'PGRST116') return null; // Not found
-      throw error;
-    }
-    return data;
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const { rows } = await pool.query(`SELECT * FROM users ${where} LIMIT 1`, values);
+    return rows[0] || null;
   }
 
   static async findById(id) {
-    const { data, error } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error) {
-      if (error.code === 'PGRST116') return null;
-      throw error;
-    }
-    return data;
+    const { rows } = await pool.query('SELECT * FROM users WHERE id = $1', [id]);
+    return rows[0] || null;
   }
 
   static async create(userData) {
-    // Map Mongoose-style data to Supabase columns if needed
-    // Assuming userData keys match columns
-    const { data, error } = await supabase
-      .from('users')
-      .insert([userData])
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data;
+    const { text, values } = buildInsert('users', userData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 
   static async update(id, updateData) {
-    const { data, error } = await supabase
-      .from('users')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) throw error;
-    return data;
+    const { text, values } = buildUpdate('users', id, updateData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
-
-  // Helper to standardise the "user.save()" pattern if we wanted to keep "instances"
-  // But purely functional static methods are cleaner for the migration.
 }
 
 module.exports = User;

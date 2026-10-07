@@ -1,13 +1,13 @@
-/* 2025 Modern Light/Purple Theme - Ultra Stunning Design */
+/* FITVERSE Dark Fitness Platform Theme */
 :root {
-  /* Purple/Violet Primary Theme */
-  --primary: #7c3aed;
-  /* Violet-600 */
-  --primary-light: #8b5cf6;
-  /* Violet-500 */
-  --primary-dark: #6d28d9;
-  /* Violet-700 */
-  --primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  /* Gradient Purple/Pink/Cyan for fitness vibe */
+  --primary: #a855f7;
+  /* Purple-600 */
+  --primary-light: #c084fc;
+  /* Purple-400 */
+  --primary-dark: #7c3aed;
+  /* Purple-700 */
+  --primary-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
 
   --secondary: #ec4899;
   /* Pink-500 */
@@ -16,36 +16,39 @@
   --accent: #06b6d4;
   /* Cyan-500 */
 
-  /* Light Theme Backgrounds */
-  --bg-primary: #f5f3ff;
-  /* Very light violet tint */
-  --bg-secondary: #ffffff;
-  /* White */
-  --bg-tertiary: #f9fafb;
-  /* Light Gray */
-  --bg-card: #ffffff;
-  --bg-glass: rgba(255, 255, 255, 0.7);
-  --bg-glass-hover: rgba(255, 255, 255, 0.9);
+  --success: #22c55e;
+  /* Green-500 */
+
+  /* Dark Theme Backgrounds */
+  --bg-primary: #0f0e16;
+  /* Deep dark background */
+  --bg-secondary: #1a1824;
+  /* Slightly lighter dark */
+  --bg-tertiary: #242030;
+  /* Card background dark */
+  --bg-card: rgba(26, 24, 36, 0.8);
+  --bg-glass: rgba(26, 24, 36, 0.5);
+  --bg-glass-hover: rgba(26, 24, 36, 0.8);
 
   /* Text Colors */
-  --text-primary: #1e1b4b;
-  /* Very dark violet/indigo */
-  --text-secondary: #4b5563;
-  /* Gray-600 */
-  --text-muted: #9ca3af;
-  /* Gray-400 */
+  --text-primary: #ffffff;
+  /* White text */
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  /* Gray text */
+  --text-muted: rgba(255, 255, 255, 0.3);
+  /* Very faded text */
   --text-light: #ffffff;
   /* White text for buttons/headers */
 
   /* Borders & Shadows */
-  --border: #e5e7eb;
-  --border-hover: #c4b5fd;
-  /* Violet-200 */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(168, 85, 247, 0.3);
+  /* Purple glow on hover */
 
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.5);
 
   /* Effects */
   --blur: 12px;
@@ -71,7 +74,7 @@ html {
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg-primary);
+  background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1824 50%, #0f0e16 100%);
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
@@ -95,71 +98,78 @@ body {
   z-index: 0;
   /* Ensure behind content but in front of background */
   overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(168, 85, 247, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.12) 0%, transparent 50%),
+    radial-gradient(circle at 60% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 45%);
 }
 
 .floating-shape {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.9), rgba(221, 214, 254, 0.4));
+  background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.3), rgba(168, 85, 247, 0.05));
   box-shadow:
-    inset -10px -10px 20px rgba(139, 92, 246, 0.1),
-    0 20px 40px rgba(139, 92, 246, 0.15);
+    inset -10px -10px 20px rgba(168, 85, 247, 0.1),
+    0 20px 40px rgba(168, 85, 247, 0.2);
   backdrop-filter: blur(5px);
   animation: float 20s infinite ease-in-out;
 }
 
 .shape-1 {
-  width: 300px;
-  height: 300px;
-  top: -50px;
-  left: -50px;
-  background: radial-gradient(circle at 40% 40%, #f3e8ff, #d8b4fe);
-  opacity: 0.6;
-  filter: blur(40px);
+  width: 400px;
+  height: 400px;
+  top: -100px;
+  left: -100px;
+  background: radial-gradient(circle at 40% 40%, rgba(168, 85, 247, 0.4), rgba(168, 85, 247, 0.05));
+  opacity: 0.7;
+  filter: blur(60px);
   animation-duration: 25s;
 }
 
 .shape-2 {
-  width: 150px;
-  height: 150px;
+  width: 250px;
+  height: 250px;
   top: 20%;
   right: 15%;
-  background: radial-gradient(circle at 30% 30%, #ffffff, #e9d5ff);
-  opacity: 0.8;
+  background: radial-gradient(circle at 30% 30%, rgba(236, 72, 153, 0.3), rgba(236, 72, 153, 0.05));
+  opacity: 0.6;
+  filter: blur(50px);
   animation-duration: 18s;
   animation-delay: -2s;
 }
 
 .shape-3 {
-  width: 80px;
-  height: 80px;
+  width: 150px;
+  height: 150px;
   bottom: 25%;
   left: 20%;
-  background: radial-gradient(circle at 30% 30%, #ffffff, #ddd6fe);
-  opacity: 0.7;
+  background: radial-gradient(circle at 30% 30%, rgba(6, 182, 212, 0.3), rgba(6, 182, 212, 0.05));
+  opacity: 0.5;
+  filter: blur(40px);
   animation-duration: 15s;
   animation-delay: -5s;
 }
 
 .shape-4 {
-  width: 200px;
-  height: 200px;
+  width: 300px;
+  height: 300px;
   top: 40%;
   left: 45%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(196, 181, 253, 0.2));
-  opacity: 0.5;
-  filter: blur(20px);
+  background: radial-gradient(circle at 30% 30%, rgba(34, 197, 94, 0.25), rgba(34, 197, 94, 0.02));
+  opacity: 0.4;
+  filter: blur(70px);
   animation-duration: 22s;
   animation-delay: -8s;
 }
 
 .shape-5 {
-  width: 120px;
-  height: 120px;
+  width: 200px;
+  height: 200px;
   bottom: 10%;
   right: 10%;
-  background: radial-gradient(circle at 30% 30%, #ffffff, #c4b5fd);
-  opacity: 0.6;
+  background: radial-gradient(circle at 30% 30%, rgba(168, 85, 247, 0.25), rgba(168, 85, 247, 0.02));
+  opacity: 0.5;
+  filter: blur(50px);
   animation-duration: 20s;
   animation-delay: -3s;
 }

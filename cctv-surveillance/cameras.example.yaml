@@ -1,0 +1,21 @@
+# Copy this file to cameras.yaml and edit it — cameras.yaml is gitignored
+# since RTSP URLs usually carry credentials.
+
+cameras:
+  # A real gym-floor IP camera, pinned to whichever exercise that zone is for
+  - id: "gym-floor-squat-rack"
+    source: "rtsp://username:password@192.168.1.50:554/stream1"
+    exercise: "Squat"
+
+  # A camera covering a general free-weights area with mixed exercises —
+  # "auto" compares the live pose against every known template and alerts
+  # against whichever one it currently matches best
+  - id: "gym-floor-general"
+    source: "rtsp://username:password@192.168.1.51:554/stream1"
+    exercise: "auto"
+
+  # For local testing without any real CCTV hardware: 0 = default webcam,
+  # or point "source" at a video file path
+  - id: "webcam-test"
+    source: "0"
+    exercise: "auto"

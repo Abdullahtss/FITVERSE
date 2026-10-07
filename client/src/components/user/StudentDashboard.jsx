@@ -604,7 +604,10 @@ const StudentDashboard = ({ user }) => {
           <button className="sidebar-btn" onClick={() => {
             let url = import.meta.env.VITE_AVATAR_URL || 'http://localhost:3000';
             if (url && !url.startsWith('http')) url = 'https://' + url;
-            window.open(url, '_blank');
+            const opened = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!opened) {
+              window.location.href = url;
+            }
           }}>
             <Bot size={22} className="sidebar-icon" />
             <span>Train via AI Avatar</span>

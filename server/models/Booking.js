@@ -1,50 +1,47 @@
-const supabase = require('../config/supabase');
+const pool = require('../config/db');
+const { buildInsert, buildUpdate } = require('../utils/sql');
+
+async function attachRefs(row, fields = 'id, name, email') {
+  if (!row) return row;
+  const [userRes, trainerRes] = await Promise.all([
+    pool.query(`SELECT ${fields} FROM users WHERE id = $1`, [row.userId]),
+    pool.query(`SELECT ${fields} FROM users WHERE id = $1`, [row.trainerId])
+  ]);
+  return { ...row, userId: userRes.rows[0] || null, trainerId: trainerRes.rows[0] || null };
+}
 
 class Booking {
   static async create(bookingData) {
-    const { data, error } = await supabase
-      .from('bookings')
-      .insert([bookingData])
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+    const { text, values } = buildInsert('bookings', bookingData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 
   static async findById(id) {
-    const { data, error } = await supabase
-      .from('bookings')
-      .select('*, userId(id, name, email), trainerId(id, name, email)')
-      .eq('id', id)
-      .single();
-    if (error) {
-      if (error.code === 'PGRST116') return null;
-      throw error;
-    }
-    return data;
+    const { rows } = await pool.query('SELECT * FROM bookings WHERE id = $1', [id]);
+    if (!rows[0]) return null;
+    return attachRefs(rows[0], 'id, name, email');
   }
 
   static async find(query = {}) {
-    let builder = supabase.from('bookings').select('*, userId(id, name), trainerId(id, name)');
+    const conditions = [];
+    const values = [];
+    let i = 1;
 
-    if (query.userId) builder = builder.eq('userId', query.userId);
-    if (query.trainerId) builder = builder.eq('trainerId', query.trainerId);
-    if (query.status) builder = builder.eq('status', query.status);
+    if (query.userId) { conditions.push(`"userId" = $${i++}`); values.push(query.userId); }
+    if (query.trainerId) { conditions.push(`"trainerId" = $${i++}`); values.push(query.trainerId); }
+    if (query.status) { conditions.push(`status = $${i++}`); values.push(query.status); }
 
-    const { data, error } = await builder;
-    if (error) throw error;
-    return data;
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const { rows } = await pool.query(`SELECT * FROM bookings ${where}`, values);
+
+    return Promise.all(rows.map(r => attachRefs(r, 'id, name')));
   }
 
   static async update(id, updateData) {
-    const { data, error } = await supabase
-      .from('bookings')
-      .update(updateData)
-      .eq('id', id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+    const { text, values } = buildUpdate('bookings', id, updateData);
+    const { rows } = await pool.query(text, values);
+    return rows[0];
   }
 }
 

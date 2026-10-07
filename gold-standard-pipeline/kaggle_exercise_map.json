@@ -1,0 +1,28 @@
+{
+  "_comment": "Maps folders in the Kaggle 'Workout/Exercises Video' dataset (hasyimabdillah/workoutfitness-video) to exact exercise names in the imported free-exercise-db catalog. Hand-curated: the nearest fuzzy match is often the wrong variation (e.g. 'deadlift' fuzzy-matches 'Axle Deadlift'). Validate with backend/scripts/validate-kaggle-map.js before seeding.",
+  "_dataset": "hasyimabdillah/workoutfitness-video",
+  "map": {
+    "barbell biceps curl": "Barbell Curl",
+    "hammer curl": "Hammer Curls",
+    "bench press": "Barbell Bench Press - Medium Grip",
+    "incline bench press": "Barbell Incline Bench Press - Medium Grip",
+    "decline bench press": "Decline Barbell Bench Press",
+    "chest fly machine": "Butterfly",
+    "push-up": "Pushups",
+    "pull Up": "Pullups",
+    "lat pulldown": "Wide-Grip Lat Pulldown",
+    "t bar row": "T-Bar Row with Handle",
+    "shoulder press": "Barbell Shoulder Press",
+    "lateral raise": "Side Lateral Raise",
+    "tricep Pushdown": "Triceps Pushdown",
+    "tricep dips": "Bench Dips",
+    "squat": "Barbell Squat",
+    "leg extension": "Leg Extensions",
+    "deadlift": "Barbell Deadlift",
+    "romanian deadlift": "Romanian Deadlift",
+    "hip thrust": "Barbell Hip Thrust",
+    "leg raises": "Flat Bench Lying Leg Raise",
+    "russian twist": "Russian Twist",
+    "plank": "Plank"
+  }
+}

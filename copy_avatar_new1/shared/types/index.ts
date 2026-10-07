@@ -55,6 +55,30 @@ export interface Exercise {
   trainerId?:  string;
   approved:    boolean;
   templateId?: string; // reference to stored pose template
+
+  // Catalog fields (free-exercise-db import) used by the variation picker
+  template_id?:   string | null;
+  catalog_id?:    string | null;
+  muscle_group?:  string | null;
+  movement?:      string | null;
+  equipment?:     string | null;
+  mechanic?:      string | null;
+  force?:         string | null;
+  source?:        'catalog' | 'trained' | 'local';
+  instructions?:  string[];
+}
+
+export interface ExerciseMovementGroup {
+  movement:   string;
+  variations: number;
+  trained:    number;
+}
+
+export interface ExerciseMuscleGroup {
+  muscle:     string;
+  variations: number;
+  trained:    number;
+  movements:  ExerciseMovementGroup[];
 }
 
 export interface ExerciseTemplate {

@@ -1,28 +1,37 @@
-const { createClient } = require('@supabase/supabase-js');
+const { S3Client, CreateBucketCommand, HeadBucketCommand } = require('@aws-sdk/client-s3');
 require('dotenv').config();
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const bucketName = process.env.R2_BUCKET_NAME || 'fitverse-uploads';
 
-async function createBuckets() {
-  console.log('Creating avatars bucket...');
-  const res1 = await supabase.storage.createBucket('avatars', {
-    public: true,
-    allowedMimeTypes: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'],
-    fileSizeLimit: 5242880
-  });
-  console.log(res1);
+const s3 = new S3Client({
+  region: 'auto',
+  endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+  credentials: {
+    accessKeyId: process.env.R2_ACCESS_KEY_ID,
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
+  }
+});
 
-  console.log('Creating certificates bucket...');
-  const res2 = await supabase.storage.createBucket('certificates', {
-    public: true,
-    allowedMimeTypes: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'application/pdf'],
-    fileSizeLimit: 5242880
-  });
-  console.log(res2);
+// R2 stores both avatars/ and certificates/ as key prefixes inside one bucket,
+// so there's just one bucket to create (unlike the old two Supabase buckets).
+async function ensureBucket() {
+  try {
+    await s3.send(new HeadBucketCommand({ Bucket: bucketName }));
+    console.log(`✅ Bucket "${bucketName}" already exists.`);
+  } catch (err) {
+    console.log(`Bucket "${bucketName}" not found, creating it...`);
+    await s3.send(new CreateBucketCommand({ Bucket: bucketName }));
+    console.log(`✅ Bucket "${bucketName}" created.`);
+  }
 
-  // also try to update if already exists
-  await supabase.storage.updateBucket('avatars', { public: true });
-  await supabase.storage.updateBucket('certificates', { public: true });
+  console.log('');
+  console.log('R2 does not expose "public" as a bucket-creation flag like Supabase did.');
+  console.log('To make uploaded files publicly viewable, open the Cloudflare dashboard:');
+  console.log(`  R2 -> ${bucketName} -> Settings -> Public access -> enable the r2.dev subdomain`);
+  console.log('  (or attach a custom domain), then set R2_PUBLIC_URL in your .env to that URL.');
 }
 
-createBuckets();
+ensureBucket().catch((err) => {
+  console.error('Failed to ensure R2 bucket:', err);
+  process.exit(1);
+});

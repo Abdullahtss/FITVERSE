@@ -119,19 +119,20 @@ export function TrainingView() {
   const angles       = (currentFrame?.angles ?? {}) as Partial<JointAngles>;
 
   return (
-    <div className="min-h-screen flex flex-col p-4 max-w-6xl mx-auto">
-      {/* Top bar */}
-      <div className="flex items-center justify-between mb-4">
-        <button onClick={handleBack} className="text-slate-400 hover:text-white text-sm">← Back</button>
+    <div className="min-h-screen flex flex-col p-5 max-w-6xl mx-auto">
+      <div className="flex items-end justify-between mb-6 border-b border-dark-600 pb-4">
+        <button onClick={handleBack} className="text-sm text-[#9a9086] hover:text-white">Back</button>
         <div className="text-center">
-          <h2 className="font-bold text-white text-lg">Training Mode</h2>
-          <p className="text-brand-300 text-sm">{store.selectedExercise?.name}</p>
+          <h2 className="text-white text-xl">Record</h2>
+          <p className="text-brand-300 text-sm" style={{ textTransform: 'none', letterSpacing: 0, fontFamily: 'var(--font-sans)' }}>
+            {store.selectedExercise?.name}
+          </p>
         </div>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="text-sm w-16 text-right">
           {store.isRecording && (
-            <span className="flex items-center gap-1 text-red-400">
-              <span className="w-2 h-2 rounded-full bg-red-500 record-pulse" />
-              REC
+            <span className="flex items-center justify-end gap-1.5 text-accent-red text-[11px] uppercase tracking-wider">
+              <span className="w-2 h-2 bg-accent-red record-pulse" />
+              Rec
             </span>
           )}
         </div>
@@ -140,7 +141,7 @@ export function TrainingView() {
       {/* Main grid — aspect-[4/3] matches webcam ratio so skeleton maps 1:1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Webcam — no skeleton overlay here */}
-        <div className="glass relative overflow-hidden aspect-[4/3]">
+        <div className="panel relative overflow-hidden aspect-[4/3]">
           <video
             ref={videoRef}
             autoPlay
@@ -149,22 +150,22 @@ export function TrainingView() {
             className="w-full h-full object-cover webcam-mirror"
           />
           {!camReady && (
-            <div className="absolute inset-0 flex items-center justify-center text-slate-400">
+            <div className="absolute inset-0 flex items-center justify-center text-[#9a9086]">
               Starting camera…
             </div>
           )}
           {countdown !== null && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-              <div className="text-8xl font-bold text-white" style={{ textShadow: '0 0 40px rgba(139,92,246,0.8)' }}>
+              <div className="text-8xl font-display text-white">
                 {countdown}
               </div>
-              <div className="text-slate-300 text-sm mt-3 uppercase tracking-widest">Get ready…</div>
+              <div className="text-[#9a9086] text-sm mt-3 uppercase tracking-widest">Get ready</div>
             </div>
           )}
         </div>
 
         {/* Skeleton canvas — same ratio as webcam so joints map correctly */}
-        <div className="glass overflow-hidden aspect-[4/3]">
+        <div className="panel overflow-hidden aspect-[4/3]">
           <AvatarCanvas
             landmarks={currentFrame?.landmarks ?? null}
             angles={angles}
@@ -176,49 +177,45 @@ export function TrainingView() {
       </div>
 
       {/* Stats bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-        <div className="glass p-4 text-center">
-          <div className="text-2xl font-bold text-brand-300">{store.trainingRepCount}</div>
-          <div className="text-xs text-slate-400 mt-1">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+        <div className="panel p-4">
+          <div className="text-2xl font-display text-brand-300">{store.trainingRepCount}</div>
+          <div className="text-[11px] uppercase tracking-wider text-[#9a9086] mt-1">
             {['yoga','stretching'].includes((store.selectedExercise as any)?.category)
-              ? 'Holds Detected'
-              : 'Reps Detected'}
+              ? 'Holds'
+              : 'Reps'}
           </div>
         </div>
-        <div className="glass p-4 text-center">
-          <div className="text-2xl font-bold text-brand-300">{store.trainingFrameCount}</div>
-          <div className="text-xs text-slate-400 mt-1">Frames Captured</div>
+        <div className="panel p-4">
+          <div className="text-2xl font-display text-brand-300">{store.trainingFrameCount}</div>
+          <div className="text-[11px] uppercase tracking-wider text-[#9a9086] mt-1">Frames</div>
         </div>
-        <div className="glass p-4 text-center">
-          <div className={`text-2xl font-bold ${store.isRecording ? 'text-red-400' : 'text-slate-500'}`}>
-            {store.isRecording ? 'RECORDING' : 'READY'}
+        <div className="panel p-4">
+          <div className={`text-2xl font-display ${store.isRecording ? 'text-accent-red' : 'text-[#6b645c]'}`}>
+            {store.isRecording ? 'Recording' : 'Ready'}
           </div>
-          <div className="text-xs text-slate-400 mt-1">Status</div>
+          <div className="text-[11px] uppercase tracking-wider text-[#9a9086] mt-1">Status</div>
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="mt-4 flex flex-col sm:flex-row gap-4 justify-center">
+      <div className="mt-5">
         {!store.isRecording ? (
           <button
             onClick={handleStartRecording}
             disabled={!camReady || countdown !== null}
-            className="px-8 py-3 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-lg transition-all disabled:opacity-50"
+            className="btn btn-primary"
           >
-            {countdown !== null ? `Starting in ${countdown}…` : '● Start Recording'}
+            {countdown !== null ? `Starting in ${countdown}…` : 'Start recording'}
           </button>
         ) : (
-          <button
-            onClick={handleStopRecording}
-            className="px-8 py-3 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-lg transition-all"
-          >
-            ■ Stop &amp; Save
+          <button onClick={handleStopRecording} className="btn btn-danger">
+            Stop and save
           </button>
         )}
       </div>
 
-      <p className="text-center text-slate-500 text-xs mt-3">
-        Perform the exercise slowly and clearly. Aim for 5+ reps.
+      <p className="text-[#6b645c] text-xs mt-3">
+        Do it slowly and clearly. Aim for 5+ reps.
       </p>
     </div>
   );

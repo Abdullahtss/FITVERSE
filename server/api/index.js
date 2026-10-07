@@ -15,7 +15,7 @@ const app = express();
 // Allowed origins for CORS
 const allowedOrigins = [
   ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(u => u.trim()) : []),
-  'https://trainerlocator.vercel.app',
+  'https://fitverse.vercel.app',
   'http://localhost:3003',
   'http://localhost:3000'
 ].filter(Boolean);
@@ -52,7 +52,7 @@ app.use('/api/admin', require('../routes/admin'));
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'OK',
-    message: 'TRAINERLOCATOR Server is running on Vercel',
+    message: 'FITVERSE Server is running on Vercel',
     timestamp: new Date().toISOString()
   });
 });

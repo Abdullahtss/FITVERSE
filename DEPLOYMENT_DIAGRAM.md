@@ -1,6 +1,6 @@
 # 🚀 Deployment Architecture & CI/CD Pipeline
 
-This document outlines the deployment strategy for the TrainrLocator application, utilizing **Vercel** for the frontend, **Railway** for the backend, and **MongoDB Atlas** for the database.
+This document outlines the deployment strategy for the FITVERSE application, utilizing **Vercel** for the frontend, **Railway** for the backend, and **MongoDB Atlas** for the database.
 
 ## 📦 Visual Deployment Overview
 

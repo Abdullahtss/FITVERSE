@@ -2,7 +2,7 @@ import React, { useRef, useMemo, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ScrollControls, Scroll, useScroll, Float, Environment, Stars } from '@react-three/drei';
 import * as THREE from 'three';
-import './TrainerLocator.css';
+import './Fitverse.css';
 
 /* ============================================================
    3D SCENE OBJECTS — Procedural gym-themed geometry
@@ -275,7 +275,7 @@ function HtmlContent({ onNavigate }) {
         <section className="fitverse-section fitverse-features">
           <span className="section-tag">FEATURES</span>
           <h2 className="fitverse-section-title">
-            Why Choose <span className="text-gradient">TrainerLocator</span>?
+            Why Choose <span className="text-gradient">FITVERSE</span>?
           </h2>
 
           <div className="features-grid-3d">
@@ -343,7 +343,7 @@ function HtmlContent({ onNavigate }) {
         <section className="fitverse-section fitverse-cta">
           <h2 className="cta-title">
             Ready to Enter<br />
-            <span className="text-gradient">TrainerLocator?</span>
+            <span className="text-gradient">FITVERSE?</span>
           </h2>
           <p className="cta-sub">
             Join thousands of athletes and trainers who have already transformed their fitness journey.
@@ -364,7 +364,7 @@ function HtmlContent({ onNavigate }) {
           </div>
 
           <div className="fitverse-footer">
-            © 2026 TrainerLocator. All rights reserved.
+            © 2026 FITVERSE. All rights reserved.
           </div>
         </section>
       </div>
@@ -375,7 +375,7 @@ function HtmlContent({ onNavigate }) {
 /* ============================================================
    FITVERSE LANDING — MAIN EXPORT
    ============================================================ */
-export default function TrainerLocator({ onNavigate }) {
+export default function Fitverse({ onNavigate }) {
   return (
     <div className="fitverse-landing">
       {/* Background ambient glow blobs */}
@@ -391,7 +391,7 @@ export default function TrainerLocator({ onNavigate }) {
       {/* Fixed navbar overlay */}
       <nav className="fitverse-nav">
         <div className="fitverse-logo" onClick={() => onNavigate('welcome')}>
-          TrainerLocator
+          FITVERSE
         </div>
         <div className="fitverse-nav-links">
           <button
