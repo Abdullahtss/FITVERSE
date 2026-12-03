@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './Profile.css';
+import './profile-ui.css';
 
 const Profile = ({ user, onUpdate, onBack }) => {
     const [formData, setFormData] = useState({
@@ -185,19 +186,7 @@ const Profile = ({ user, onUpdate, onBack }) => {
             <div className="profile-card">
                 <button
                     onClick={onBack || (() => window.location.href = '/')} // Use passed handler or default
-                    style={{
-                        marginBottom: '1rem',
-                        background: 'transparent',
-                        border: '1px solid rgba(255,255,255,0.2)',
-                        color: '#fff',
-                        padding: '0.5rem 1rem',
-                        borderRadius: '0.5rem',
-                        cursor: 'pointer',
-                        fontSize: '0.9rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem'
-                    }}
+                    className="profile-back"
                     type="button"
                 >
                     ← Back to Dashboard
@@ -212,7 +201,7 @@ const Profile = ({ user, onUpdate, onBack }) => {
                         <h3>Personal Information</h3>
                         <div className="form-group">
                             <label>Profile Picture</label>
-                            <div className="file-upload-group" style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                            <div className="file-upload-group">
                                 <input
                                     type="file"
                                     accept="image/*"
@@ -220,10 +209,8 @@ const Profile = ({ user, onUpdate, onBack }) => {
                                     id="file-input"
                                     style={{ display: 'none' }}
                                 />
-                                <label htmlFor="file-input" className="btn-upload" style={{
-                                    background: '#334155', padding: '0.8rem', borderRadius: '0.5rem', cursor: 'pointer', border: '1px solid rgba(255, 255, 255, 0.1)'
-                                }}>
-                                    {uploading ? 'Uploading...' : '📁 Choose File'}
+                                <label htmlFor="file-input" className="btn-upload">
+                                    {uploading ? 'Uploading...' : 'Choose a file'}
                                 </label>
                                 <input
                                     type="text"

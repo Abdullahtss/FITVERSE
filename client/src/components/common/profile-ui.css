@@ -1,0 +1,121 @@
+/* =============================================================
+   Profile — the classes the markup used but the stylesheet never
+   defined (the form shell, the upload row and the two message
+   banners), restated in the paper-and-ink language.
+   ============================================================= */
+
+.fv-ui .profile-form { display: block; }
+
+.fv-ui .profile-form .form-section {
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fv-ui .profile-form .form-section:last-of-type { border-bottom: none; }
+
+.fv-ui .profile-form .form-section h3,
+.fv-ui .profile-form .form-section h4 {
+  font-family: var(--font-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: var(--space-4);
+}
+
+.fv-ui .file-upload-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.fv-ui .file-upload-group input[type='file'] { display: none; }
+
+.fv-ui .btn-upload {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.fv-ui .btn-upload:hover { background: var(--ink); color: var(--paper); }
+
+.fv-ui .note {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--rule-strong);
+}
+
+.fv-ui .error-msg,
+.fv-ui .success-msg {
+  border-radius: 2px;
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.88rem;
+  margin-bottom: var(--space-4);
+}
+
+.fv-ui .error-msg {
+  background: var(--brick-wash);
+  border: 1px solid #e3c4b9;
+  border-left: 3px solid var(--brick);
+  color: var(--brick-dark);
+}
+
+.fv-ui .success-msg {
+  background: var(--forest-wash);
+  border: 1px solid #c4d8d0;
+  border-left: 3px solid var(--forest);
+  color: var(--forest);
+}
+
+/* The save button is the only filled control on the page, and it
+   only fills in once there is something to save. */
+.fv-ui .btn-update {
+  padding: 0.55rem 1.1rem;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-raised);
+  color: var(--ink-faint);
+}
+
+.fv-ui .btn-update.active {
+  background: var(--brick);
+  border-color: var(--brick);
+  color: #fffefb;
+}
+
+.fv-ui .btn-update.active:hover { background: var(--brick-dark); border-color: var(--brick-dark); }
+.fv-ui .btn-update:disabled { cursor: not-allowed; }
+
+/* The back link carried white text in an inline style, which on paper was
+   invisible until you selected it. */
+.fv-ui .profile-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: 0.4rem 0.75rem;
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.fv-ui .profile-back:hover { background: var(--paper-sunken); color: var(--ink); }
+
+/* Disabled still has to be readable, just clearly inactive. */
+.fv-ui .btn-update:disabled,
+.fv-ui .btn-update.disabled { color: var(--ink-muted); }
